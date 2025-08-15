@@ -1,0 +1,276 @@
+<!-- src/app/features/projects/components/project-create/project-create.component.html -->
+<div class="project-create-container">
+  <!-- Header -->
+  <div class="header-section">
+    <button class="btn-back" (click)="goBack()">
+      <i class="icon">←</i>
+      Proje Listesi
+    </button>
+    <div class="title-content">
+      <h1 class="page-title">➕ Yeni Proje Oluştur</h1>
+      <p class="page-description">{{ getStepDescription(currentStep) }}</p>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress-container">
+    <div class="progress-bar">
+      <div class="progress-fill" [style.width.%]="getProgressPercentage()"></div>
+    </div>
+    <div class="step-indicators">
+      <div 
+        *ngFor="let step of [1, 2, 3]; let i = index" 
+        class="step-indicator"
+        [class.active]="step === currentStep"
+        [class.completed]="step < currentStep"
+        (click)="goToStep(step)"
+      >
+        <div class="step-number">{{ step }}</div>
+        <div class="step-title">{{ getStepTitle(step) }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <div class="form-container">
+    <form [formGroup]="projectForm" (ngSubmit)="onSubmit()">
+      
+      <!-- Step 1: Temel Bilgiler -->
+      <div class="step-content" *ngIf="currentStep === 1">
+        <h2 class="step-header">📋 {{ getStepTitle(1) }}</h2>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Proje Adı *</label>
+            <input 
+              type="text" 
+              class="form-input"
+              [class.error]="isFieldInvalid('name')"
+              formControlName="name"
+              placeholder="Proje adını girin..."
+            >
+            <div class="error-message" *ngIf="isFieldInvalid('name')">
+              {{ getFieldError('name') }}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Müşteri</label>
+            <input 
+              type="text" 
+              class="form-input"
+              formControlName="client"
+              placeholder="Müşteri adını girin..."
+            >
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Proje Açıklaması *</label>
+          <textarea 
+            class="form-textarea"
+            [class.error]="isFieldInvalid('description')"
+            formControlName="description"
+            placeholder="Proje detaylarını ve hedeflerini açıklayın..."
+            rows="4"
+          ></textarea>
+          <div class="error-message" *ngIf="isFieldInvalid('description')">
+            {{ getFieldError('description') }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Öncelik *</label>
+          <div class="priority-options">
+            <div 
+              *ngFor="let priority of priorityOptions" 
+              class="priority-option"
+              [class.selected]="projectForm.get('priority')?.value === priority.value"
+              (click)="projectForm.patchValue({priority: priority.value})"
+            >
+              <span class="priority-icon">{{ priority.icon }}</span>
+              <span class="priority-label">{{ priority.label }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Tarih ve Bütçe -->
+      <div class="step-content" *ngIf="currentStep === 2">
+        <h2 class="step-header">📅 {{ getStepTitle(2) }}</h2>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Başlangıç Tarihi *</label>
+            <input 
+              type="date" 
+              class="form-input"
+              [class.error]="isFieldInvalid('startDate')"
+              formControlName="startDate"
+            >
+            <div class="error-message" *ngIf="isFieldInvalid('startDate')">
+              {{ getFieldError('startDate') }}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Bitiş Tarihi *</label>
+            <input 
+              type="date" 
+              class="form-input"
+              [class.error]="isFieldInvalid('dueDate')"
+              formControlName="dueDate"
+            >
+            <div class="error-message" *ngIf="isFieldInvalid('dueDate')">
+              {{ getFieldError('dueDate') }}
+            </div>
+            <div class="error-message" *ngIf="!isDateRangeValid() && projectForm.get('startDate')?.value && projectForm.get('dueDate')?.value">
+              Bitiş tarihi başlangıç tarihinden sonra olmalıdır
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Bütçe (TRY)</label>
+          <input 
+            type="number" 
+            class="form-input"
+            [class.error]="isFieldInvalid('budget')"
+            formControlName="budget"
+            placeholder="0"
+            min="0"
+            step="1000"
+          >
+          <div class="error-message" *ngIf="isFieldInvalid('budget')">
+            {{ getFieldError('budget') }}
+          </div>
+          <p class="helper-text">Proje için ayrılan toplam bütçe miktarı</p>
+        </div>
+      </div>
+
+      <!-- Step 3: Ekip ve Etiketler -->
+      <div class="step-content" *ngIf="currentStep === 3">
+        <h2 class="step-header">👥 {{ getStepTitle(3) }}</h2>
+        
+        <div class="form-group">
+          <label class="form-label">Proje Lideri *</label>
+          <select 
+            class="form-select"
+            [class.error]="isFieldInvalid('managerId')"
+            formControlName="managerId"
+          >
+            <option value="">Proje lideri seçin...</option>
+            <option *ngFor="let manager of availableManagers" [value]="manager.id">
+              {{ manager.name }} - {{ manager.role }}
+            </option>
+          </select>
+          <div class="error-message" *ngIf="isFieldInvalid('managerId')">
+            {{ getFieldError('managerId') }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Ekip Üyeleri</label>
+          <div class="members-grid">
+            <div 
+              *ngFor="let member of availableMembers" 
+              class="member-card"
+              [class.selected]="isMemberSelected(member.id)"
+              (click)="toggleMember(member.id)"
+            >
+              <img [src]="member.avatar" [alt]="member.name" class="member-avatar">
+              <div class="member-info">
+                <div class="member-name">{{ member.name }}</div>
+                <div class="member-role">{{ member.role }}</div>
+              </div>
+              <div class="member-checkbox">
+                <input 
+                  type="checkbox" 
+                  [checked]="isMemberSelected(member.id)"
+                  (click)="$event.stopPropagation()"
+                >
+              </div>
+            </div>
+          </div>
+          <p class="helper-text">Projeye dahil edilecek ekip üyelerini seçin</p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Proje Etiketleri</label>
+          <div class="tags-container">
+            <div class="current-tags">
+              <span 
+                *ngFor="let tag of getCurrentTags()" 
+                class="tag-chip"
+              >
+                {{ tag }}
+                <button type="button" class="tag-remove" (click)="removeTag(tag)">×</button>
+              </span>
+            </div>
+            <input 
+              type="text" 
+              class="form-input"
+              placeholder="Etiket yazın ve Enter'a basın..."
+              (keydown)="onTagInput($event)"
+            >
+            <div class="tag-suggestions">
+              <button 
+                *ngFor="let suggestion of tagSuggestions" 
+                type="button"
+                class="tag-suggestion"
+                [class.active]="getCurrentTags().includes(suggestion)"
+                (click)="addTag(suggestion)"
+              >
+                {{ suggestion }}
+              </button>
+            </div>
+          </div>
+          <p class="helper-text">Proje teknolojilerini ve kategorilerini ekleyin</p>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <div class="form-navigation">
+        <button 
+          type="button" 
+          class="btn btn-outline"
+          (click)="previousStep()"
+          [disabled]="isFirstStep || isSubmitting"
+        >
+          ← Önceki
+        </button>
+
+        <div class="nav-center">
+          <button 
+            type="button" 
+            class="btn btn-secondary"
+            (click)="cancel()"
+            [disabled]="isSubmitting"
+          >
+            İptal
+          </button>
+        </div>
+
+        <button 
+          *ngIf="!isLastStep"
+          type="button" 
+          class="btn btn-primary"
+          (click)="nextStep()"
+          [disabled]="!canProceed || isSubmitting"
+        >
+          Sonraki →
+        </button>
+
+        <button 
+          *ngIf="isLastStep"
+          type="submit" 
+          class="btn btn-success"
+          [disabled]="!projectForm.valid || isSubmitting"
+        >
+          <span *ngIf="!isSubmitting">✅ Proje Oluştur</span>
+          <span *ngIf="isSubmitting">⏳ Oluşturuluyor...</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

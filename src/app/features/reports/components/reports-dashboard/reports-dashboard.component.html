@@ -1,0 +1,353 @@
+<!-- reports-dashboard.component.html -->
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <button class="back-btn" (click)="goBack()">←</button>
+      <div class="header-title">
+        <h1>Raporlar</h1>
+        <p>Proje ve ekip performans analizi</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn" (click)="exportReport('pdf')">📄 PDF İndir</button>
+      <button class="btn" (click)="exportReport('excel')">📊 Excel İndir</button>
+      <button class="btn btn-primary">🔄 Yenile</button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-section">
+    <div class="filters-row">
+      <div class="filter-group">
+        <label class="filter-label">Tarih Aralığı</label>
+        <select [(ngModel)]="filters.dateRange.preset" (change)="onDateRangeChange()">
+          <option *ngFor="let preset of datePresets" [value]="preset.value">
+            {{preset.label}}
+          </option>
+        </select>
+      </div>
+      <div class="filter-group" *ngIf="filters.dateRange.preset === 'custom'">
+        <label class="filter-label">Başlangıç</label>
+        <input type="date" [(ngModel)]="filters.dateRange.start" (change)="onDateRangeChange()">
+      </div>
+      <div class="filter-group" *ngIf="filters.dateRange.preset === 'custom'">
+        <label class="filter-label">Bitiş</label>
+        <input type="date" [(ngModel)]="filters.dateRange.end" (change)="onDateRangeChange()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs-section">
+    <div class="tabs-nav">
+      <div *ngFor="let tab of reportTabs" 
+           class="tab-item" 
+           [class.active]="activeTab === tab.id"
+           (click)="setActiveTab(tab.id)">
+        <span class="tab-icon">{{tab.icon}}</span>
+        {{tab.label}}
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="!isLoading" class="content">
+    
+    <!-- Overview Tab -->
+    <div *ngIf="activeTab === 'overview'" class="tab-content">
+      <!-- Key Metrics -->
+      <div class="key-metrics">
+        <div *ngFor="let metric of keyMetrics" class="metric-card">
+          <div class="metric-header">
+            <span class="metric-icon" [style.color]="metric.color">{{metric.icon}}</span>
+            <span class="metric-title">{{metric.title}}</span>
+          </div>
+          <div class="metric-value">{{metric.value}}</div>
+          <div class="metric-description">{{metric.description}}</div>
+          <div class="metric-change" [class]="'change-' + metric.changeType">
+            <span class="change-indicator">
+              {{metric.changeType === 'increase' ? '↗' : metric.changeType === 'decrease' ? '↘' : '→'}}
+            </span>
+            {{Math.abs(metric.change)}}%
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="charts-grid">
+        <!-- Projects Chart -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3>Proje Durumu</h3>
+          </div>
+          <div class="chart-content">
+            <div class="doughnut-chart">
+              <div class="chart-legend">
+                <div *ngFor="let label of projectsChart.labels; let i = index" class="legend-item">
+                  <span class="legend-color" [style.background-color]="projectsChart.datasets[0].backgroundColor?.[i]"></span>
+                  <span>{{label}}: {{projectsChart.datasets[0].data[i]}}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tasks Chart -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3>Görev Trendleri</h3>
+            <div class="chart-stats">
+              <span>Ortalama: {{getTasksAverage()}}</span>
+              <span>En Yüksek: {{getTasksMax()}}</span>
+            </div>
+          </div>
+          <div class="chart-content">
+            <div class="line-chart">
+              <div class="chart-bars">
+                <div *ngFor="let value of tasksChart.datasets[0].data; let i = index" 
+                     class="chart-bar"
+                     [style.height.%]="(value / getTasksMax()) * 100">
+                  <span class="bar-label">{{tasksChart.labels[i]}}</span>
+                  <span class="bar-value">{{value}}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Projects Tab -->
+    <div *ngIf="activeTab === 'projects'" class="tab-content">
+      <div class="projects-list">
+        <div *ngFor="let project of projectPerformances" class="project-card">
+          <div class="project-header">
+            <div class="project-info">
+              <h3>{{project.projectName}}</h3>
+              <span class="project-id">{{project.projectId}}</span>
+              <span class="status-badge" [class]="getStatusBadgeClass(project.status)">
+                {{getStatusText(project.status)}}
+              </span>
+            </div>
+            <button class="btn btn-sm" (click)="goToProject(project.projectId)">Detay →</button>
+          </div>
+          
+          <div class="project-metrics">
+            <div class="project-metric">
+              <div class="metric-label">Tamamlama</div>
+              <div class="progress-bar">
+                <div class="progress-fill" [style.width.%]="project.completionRate"></div>
+              </div>
+              <div class="metric-value">{{project.completionRate}}%</div>
+            </div>
+            
+            <div class="project-metric">
+              <div class="metric-label">Görevler</div>
+              <div class="metric-value">{{project.tasksCompleted}}/{{project.tasksTotal}}</div>
+            </div>
+            
+            <div class="project-metric">
+              <div class="metric-label">Bütçe</div>
+              <div class="metric-value">{{formatCurrency(project.budget.spent)}}</div>
+              <div class="metric-sub">{{formatCurrency(project.budget.allocated)}} ayrıldı</div>
+            </div>
+            
+            <div class="project-metric">
+              <div class="metric-label">Ekip</div>
+              <div class="metric-value">{{project.teamSize}} kişi</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Team Tab -->
+    <div *ngIf="activeTab === 'team'" class="tab-content">
+      <div class="team-overview">
+        <!-- Team Productivity Chart -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3>Ekip Verimliliği</h3>
+          </div>
+          <div class="chart-content">
+            <div class="bar-chart-horizontal">
+              <div *ngFor="let member of teamProductivityChart.labels; let i = index" class="bar-item">
+                <div class="bar-label">{{member}}</div>
+                <div class="bar-container">
+                  <div class="bar" 
+                       [style.width.%]="teamProductivityChart.datasets[0].data[i]"
+                       [style.background-color]="teamProductivityChart.datasets[0].backgroundColor?.[i]">
+                  </div>
+                </div>
+                <div class="bar-value">{{teamProductivityChart.datasets[0].data[i]}}%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Team Members List -->
+      <div class="team-members">
+        <div *ngFor="let member of teamMemberStats" class="member-card">
+          <div class="member-header">
+            <div class="member-avatar">
+              <img [src]="member.avatar" [alt]="member.name">
+            </div>
+            <div class="member-info">
+              <h4>{{member.name}}</h4>
+              <p>{{member.role}}</p>
+              <span class="performance-badge" [class]="getPerformanceBadgeClass(member.performance)">
+                {{getPerformanceText(member.performance)}}
+              </span>
+            </div>
+            <button class="btn btn-sm" (click)="goToUser(member.memberId)">Profil →</button>
+          </div>
+          
+          <div class="member-stats">
+            <div class="stat-item">
+              <div class="stat-label">Tamamlanan Görevler</div>
+              <div class="stat-value">{{member.tasksCompleted}}/{{member.tasksAssigned}}</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Verimlilik</div>
+              <div class="stat-value">{{member.efficiency}}%</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Çalışma Saati</div>
+              <div class="stat-value">{{member.hoursLogged}}h</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Projeler</div>
+              <div class="stat-value">{{member.projects.join(', ')}}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Time Tab -->
+    <div *ngIf="activeTab === 'time'" class="tab-content">
+      <div class="time-analysis">
+        <div *ngFor="let analysis of timeAnalysis" class="time-period-card">
+          <div class="period-header">
+            <h3>{{analysis.period}}</h3>
+            <div class="productivity-score">
+              <span class="score-label">Verimlilik</span>
+              <span class="score-value">{{analysis.productivity}}%</span>
+            </div>
+          </div>
+          
+          <div class="time-stats">
+            <div class="time-stat">
+              <div class="stat-label">Toplam Saat</div>
+              <div class="stat-value">{{analysis.totalHours}}h</div>
+            </div>
+            <div class="time-stat">
+              <div class="stat-label">Faturalandırılabilir</div>
+              <div class="stat-value">{{analysis.billableHours}}h</div>
+            </div>
+            <div class="time-stat">
+              <div class="stat-label">Mesai</div>
+              <div class="stat-value">{{analysis.overtime}}h</div>
+            </div>
+          </div>
+          
+          <div class="time-distribution">
+            <h4>Zaman Dağılımı</h4>
+            <div class="distribution-bars">
+              <div class="distribution-item">
+                <span class="item-label">Geliştirme</span>
+                <div class="item-bar">
+                  <div class="item-fill" [style.width.%]="analysis.distribution.development"></div>
+                </div>
+                <span class="item-value">{{analysis.distribution.development}}%</span>
+              </div>
+              <div class="distribution-item">
+                <span class="item-label">Toplantılar</span>
+                <div class="item-bar">
+                  <div class="item-fill" [style.width.%]="analysis.distribution.meetings"></div>
+                </div>
+                <span class="item-value">{{analysis.distribution.meetings}}%</span>
+              </div>
+              <div class="distribution-item">
+                <span class="item-label">Dokümantasyon</span>
+                <div class="item-bar">
+                  <div class="item-fill" [style.width.%]="analysis.distribution.documentation"></div>
+                </div>
+                <span class="item-value">{{analysis.distribution.documentation}}%</span>
+              </div>
+              <div class="distribution-item">
+                <span class="item-label">Test</span>
+                <div class="item-bar">
+                  <div class="item-fill" [style.width.%]="analysis.distribution.testing"></div>
+                </div>
+                <span class="item-value">{{analysis.distribution.testing}}%</span>
+              </div>
+              <div class="distribution-item">
+                <span class="item-label">Diğer</span>
+                <div class="item-bar">
+                  <div class="item-fill" [style.width.%]="analysis.distribution.other"></div>
+                </div>
+                <span class="item-value">{{analysis.distribution.other}}%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Budget Tab -->
+    <div *ngIf="activeTab === 'budget'" class="tab-content">
+      <div class="budget-overview">
+        <div class="budget-summary">
+          <div class="budget-card">
+            <h3>Toplam Ayrılan Bütçe</h3>
+            <div class="budget-amount">{{formatCurrency(getTotalAllocatedBudget())}}</div>
+          </div>
+          <div class="budget-card">
+            <h3>Harcanan Bütçe</h3>
+            <div class="budget-amount spent">{{formatCurrency(getTotalSpentBudget())}}</div>
+          </div>
+          <div class="budget-card">
+            <h3>Kalan Bütçe</h3>
+            <div class="budget-amount remaining">{{formatCurrency(getTotalRemainingBudget())}}</div>
+          </div>
+        </div>
+
+        <!-- Budget Chart -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3>Çeyreklik Bütçe Analizi</h3>
+          </div>
+          <div class="chart-content">
+            <div class="budget-chart">
+              <div *ngFor="let label of budgetChart.labels; let i = index" class="budget-quarter">
+                <div class="quarter-label">{{label}}</div>
+                <div class="quarter-bars">
+                  <div class="budget-bar allocated">
+                    <div class="bar-fill" 
+                         [style.width.%]="getBudgetBarWidth(i, 0)">
+                    </div>
+                    <span class="bar-label">Ayrılan: {{formatCurrency(budgetChart.datasets[0].data[i])}}</span>
+                  </div>
+                  <div class="budget-bar spent">
+                    <div class="bar-fill" 
+                         [style.width.%]="getBudgetBarWidth(i, 1)">
+                    </div>
+                    <span class="bar-label">Harcanan: {{formatCurrency(budgetChart.datasets[1].data[i])}}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,15 @@
+<!-- src/app/app.component.html -->
+<div class="app-container">
+  <!-- Debug için -->
+  <div *ngIf="isLoading" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 9999;">
+    <p>Yükleniyor...</p>
+  </div>
+  
+  <!-- Router Outlet -->
+  <router-outlet></router-outlet>
+  
+  <!-- Fallback content -->
+  <div style="position: fixed; top: 20px; right: 20px; background: #f0f0f0; padding: 10px; border-radius: 5px; font-size: 12px;">
+    Router Status: {{ router.url }}
+  </div>
+</div>

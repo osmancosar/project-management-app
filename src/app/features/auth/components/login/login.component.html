@@ -1,0 +1,107 @@
+<!-- src/app/features/auth/components/login/login.component.html -->
+<div class="auth-container">
+  <div class="auth-header">
+    <div class="logo">
+      <h1>ProjeHub</h1>
+      <p>Kurumsal Proje Yönetim Sistemi</p>
+    </div>
+  </div>
+
+  <div class="auth-content">
+    <h2>Giriş Yap</h2>
+    <p class="subtitle">Hesabınıza giriş yaparak projelerinizi yönetin</p>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form" (keydown)="onKeyDown($event)">
+      <!-- Email Field -->
+      <div class="form-group">
+        <label for="email">E-posta Adresi</label>
+        <div class="input-wrapper">
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            placeholder="ornek@sirket.com"
+            [class.error]="isFieldInvalid('email')"
+            autocomplete="email"
+            (focus)="onEmailFocus(); onFieldFocus('email')"
+            (blur)="onEmailBlur()">
+          <i class="icon-email"></i>
+        </div>
+        <div class="error-message" *ngIf="isFieldInvalid('email')">
+          {{ getFieldError('email') }}
+        </div>
+      </div>
+
+      <!-- Password Field -->
+      <div class="form-group">
+        <label for="password">Şifre</label>
+        <div class="input-wrapper">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="password"
+            formControlName="password"
+            placeholder="Şifrenizi girin"
+            [class.error]="isFieldInvalid('password')"
+            autocomplete="current-password"
+            (focus)="onFieldFocus('password')">
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="togglePasswordVisibility()">
+            <i [class]="showPassword ? 'icon-eye-off' : 'icon-eye'"></i>
+          </button>
+        </div>
+        <div class="error-message" *ngIf="isFieldInvalid('password')">
+          {{ getFieldError('password') }}
+        </div>
+      </div>
+
+      <!-- Remember Me & Forgot Password -->
+      <div class="form-options">
+        <label class="checkbox-wrapper">
+          <input type="checkbox" formControlName="rememberMe">
+          <span class="checkmark"></span>
+          Beni hatırla
+        </label>
+        <a href="#" (click)="navigateToForgotPassword(); $event.preventDefault()" class="forgot-link">
+          Şifremi unuttum
+        </a>
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        class="btn-primary"
+        [disabled]="isLoading"
+        [class.loading]="isLoading">
+        <span *ngIf="!isLoading">Giriş Yap</span>
+        <span *ngIf="isLoading" class="loading-spinner"></span>
+        <span *ngIf="isLoading">Giriş yapılıyor...</span>
+      </button>
+
+      <!-- Register Link -->
+      <div class="auth-footer">
+        <p>Henüz hesabınız yok mu?
+          <a href="#" (click)="navigateToRegister(); $event.preventDefault()" class="register-link">
+            Kayıt Ol
+          </a>
+        </p>
+      </div>
+    </form>
+  </div>
+
+  <!-- Demo Users Info -->
+  <div class="demo-info">
+    <h4>Demo Hesaplar</h4>
+    <div class="demo-accounts">
+      <div 
+        class="demo-account" 
+        *ngFor="let account of demoAccounts" 
+        (click)="loginWithDemo(account)">
+        <strong>{{account.role}}:</strong> {{account.email}} / {{account.password}}
+        <span class="demo-login-btn">Hızlı Giriş</span>
+      </div>
+    </div>
+    <p class="demo-note">Demo hesaplardan birine tıklayarak hızla giriş yapabilirsiniz.</p>
+  </div>
+</div>

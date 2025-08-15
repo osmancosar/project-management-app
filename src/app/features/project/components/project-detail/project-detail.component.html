@@ -1,0 +1,326 @@
+<!-- src/app/features/projects/components/project-detail/project-detail.component.html -->
+<div class="project-detail-container" *ngIf="project">
+  <!-- Header -->
+  <header class="project-header">
+    <div class="header-content">
+      <div class="header-left">
+        <button class="btn btn-back" (click)="goBack()">
+          <i class="icon">←</i>
+          Dashboard'a Dön
+        </button>
+        
+        <div class="project-info">
+          <div class="project-title-row">
+            <h1>{{ project.name }}</h1>
+            <span class="project-status status-{{ project.status }}">
+              {{ getStatusText(project.status) }}
+            </span>
+            <span class="project-priority priority-{{ project.priority }}">
+              {{ getPriorityText(project.priority) }}
+            </span>
+          </div>
+          
+          <p class="project-description">{{ project.description }}</p>
+          
+          <div class="project-meta">
+            <span class="meta-item">
+              <i class="icon">👤</i>
+              Müşteri: {{ project.client }}
+            </span>
+            <span class="meta-item">
+              <i class="icon">📅</i>
+              {{ project.startDate }} - {{ project.dueDate }}
+            </span>
+            <span class="meta-item">
+              <i class="icon">👥</i>
+              {{ project.members.length + 1 }} kişi
+            </span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <button class="btn btn-secondary" (click)="addTask()">
+          <i class="icon">➕</i>
+          Görev Ekle
+        </button>
+        <button class="btn btn-primary" (click)="editProject()">
+          <i class="icon">✏️</i>
+          Düzenle
+        </button>
+      </div>
+    </div>
+    
+    <!-- Progress Bar -->
+    <div class="progress-section">
+      <div class="progress-info">
+        <span>İlerleme Durumu</span>
+        <span>{{ project.progress }}%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="project.progress"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Tabs Navigation -->
+  <nav class="tabs-nav">
+    <button 
+      class="tab-btn"
+      [class.active]="activeTab === 'overview'"
+      (click)="setActiveTab('overview')">
+      📊 Genel Bakış
+    </button>
+    <button 
+      class="tab-btn"
+      [class.active]="activeTab === 'kanban'"
+      (click)="setActiveTab('kanban')">
+      📋 Kanban Tahtası
+    </button>
+    <button 
+      class="tab-btn"
+      [class.active]="activeTab === 'team'"
+      (click)="setActiveTab('team')">
+      👥 Takım
+    </button>
+    <button 
+      class="tab-btn"
+      [class.active]="activeTab === 'files'"
+      (click)="setActiveTab('files')">
+      📁 Dosyalar
+    </button>
+  </nav>
+
+  <!-- Tab Content -->
+  <main class="tab-content">
+    
+    <!-- Overview Tab -->
+    <div *ngIf="activeTab === 'overview'" class="overview-tab">
+      <div class="overview-grid">
+        
+        <!-- Stats Cards -->
+        <section class="stats-section">
+          <div class="stats-grid">
+            <div class="stat-card primary">
+              <div class="stat-icon">📋</div>
+              <div class="stat-content">
+                <h3>{{ project.tasks.length }}</h3>
+                <p>Toplam Görev</p>
+                <small>{{ completedTasksCount }} tamamlandı</small>
+              </div>
+            </div>
+            
+            <div class="stat-card success">
+              <div class="stat-icon">💰</div>
+              <div class="stat-content">
+                <h3>{{ formatCurrency(project.budget) }}</h3>
+                <p>Bütçe</p>
+                <small>{{ formatCurrency(project.spent) }} harcanmış</small>
+              </div>
+            </div>
+            
+            <div class="stat-card info">
+              <div class="stat-icon">⏱️</div>
+              <div class="stat-content">
+                <h3>{{ formatTime(totalTimeSpent) }}</h3>
+                <p>Harcanan Süre</p>
+                <small>{{ formatTime(totalEstimatedTime) }} tahmin</small>
+              </div>
+            </div>
+            
+            <div class="stat-card warning">
+              <div class="stat-icon">📊</div>
+              <div class="stat-content">
+                <h3>{{ project.progress }}%</h3>
+                <p>Tamamlanma</p>
+                <small>{{ daysLeft }} gün kaldı</small>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recent Tasks -->
+        <section class="recent-tasks">
+          <h2>Son Görevler</h2>
+          <div class="task-list">
+            <div *ngFor="let task of project.tasks.slice(0, 5)" 
+                 class="task-item" 
+                 [class]="'status-' + task.status"
+                 (click)="onTaskClick(task)">
+              <div class="task-status-dot"></div>
+              <div class="task-content">
+                <h4>{{ task.title }}</h4>
+                <p>{{ task.description }}</p>
+                <div class="task-meta">
+                  <span class="assignee">
+                    <img [src]="task.assignee.avatar" [alt]="task.assignee.name">
+                    {{ task.assignee.name }}
+                  </span>
+                  <span class="due-date">{{ task.dueDate }}</span>
+                </div>
+              </div>
+              <div class="task-priority priority-{{ task.priority }}">
+                {{ getPriorityText(task.priority) }}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Project Timeline -->
+        <section class="timeline-section">
+          <h2>Proje Takvimi</h2>
+          <div class="timeline">
+            <div class="timeline-item completed">
+              <div class="timeline-date">15 Eylül 2024</div>
+              <div class="timeline-content">
+                <h4>Proje Başlatıldı</h4>
+                <p>İlk takım toplantısı ve proje planlaması</p>
+              </div>
+            </div>
+            
+            <div class="timeline-item completed">
+              <div class="timeline-date">1 Ekim 2024</div>
+              <div class="timeline-content">
+                <h4>Tasarım Tamamlandı</h4>
+                <p>UI/UX tasarımları onaylandı</p>
+              </div>
+            </div>
+            
+            <div class="timeline-item active">
+              <div class="timeline-date">15 Kasım 2024</div>
+              <div class="timeline-content">
+                <h4>Beta Versiyonu</h4>
+                <p>İlk beta sürümü test için hazır</p>
+              </div>
+            </div>
+            
+            <div class="timeline-item upcoming">
+              <div class="timeline-date">15 Aralık 2024</div>
+              <div class="timeline-content">
+                <h4>Proje Teslimi</h4>
+                <p>Final sürümün teslim edilmesi</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Kanban Tab -->
+    <div *ngIf="activeTab === 'kanban'" class="kanban-tab">
+      <div class="kanban-board">
+        <div *ngFor="let column of kanbanColumns" class="kanban-column">
+          <div class="column-header" [style.border-color]="column.color">
+            <h3>{{ column.title }}</h3>
+            <span class="task-count">{{ getTasksByStatus(column.id).length }}</span>
+          </div>
+          
+          <div class="column-content">
+            <div *ngFor="let task of getTasksByStatus(column.id)" 
+                 class="kanban-card"
+                 (click)="onTaskClick(task)">
+              <div class="card-header">
+                <h4>{{ task.title }}</h4>
+                <span class="priority-badge priority-{{ task.priority }}">
+                  {{ getPriorityText(task.priority) }}
+                </span>
+              </div>
+              
+              <p class="card-description">{{ task.description }}</p>
+              
+              <div class="card-tags">
+                <span *ngFor="let tag of task.tags" class="tag">{{ tag }}</span>
+              </div>
+              
+              <div class="card-footer">
+                <div class="assignee-info">
+                  <img [src]="task.assignee.avatar" [alt]="task.assignee.name">
+                  <span>{{ task.assignee.name }}</span>
+                </div>
+                <span class="due-date">{{ task.dueDate }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Team Tab -->
+    <div *ngIf="activeTab === 'team'" class="team-tab">
+      <div class="team-grid">
+        
+        <!-- Project Manager -->
+        <div class="member-card manager" (click)="onMemberClick(project.manager)">
+          <div class="member-avatar">
+            <img [src]="project.manager.avatar" [alt]="project.manager.name">
+            <div class="role-badge">Yönetici</div>
+          </div>
+          <div class="member-info">
+            <h3>{{ project.manager.name }}</h3>
+            <p class="member-role">{{ project.manager.role }}</p>
+            <p class="member-email">{{ project.manager.email }}</p>
+            <div class="member-stats">
+              <span>{{ project.manager.tasksAssigned }} görev</span>
+              <span>{{ project.manager.tasksCompleted }} tamamlandı</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Team Members -->
+        <div *ngFor="let member of project.members" 
+             class="member-card" 
+             (click)="onMemberClick(member)">
+          <div class="member-avatar">
+            <img [src]="member.avatar" [alt]="member.name">
+          </div>
+          <div class="member-info">
+            <h3>{{ member.name }}</h3>
+            <p class="member-role">{{ member.role }}</p>
+            <p class="member-email">{{ member.email }}</p>
+            <div class="member-stats">
+              <span>{{ member.tasksAssigned }} görev</span>
+              <span>{{ member.tasksCompleted }} tamamlandı</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Files Tab -->
+    <div *ngIf="activeTab === 'files'" class="files-tab">
+      <div class="files-header">
+        <h2>Proje Dosyaları</h2>
+        <button class="btn btn-primary">
+          <i class="icon">⬆️</i>
+          Dosya Yükle
+        </button>
+      </div>
+      
+      <div class="files-list">
+        <div *ngFor="let file of project.files" 
+             class="file-item"
+             (click)="onFileClick(file)">
+          <div class="file-icon">
+            <i class="icon" [ngSwitch]="file.type">
+              <span *ngSwitchCase="'pdf'">📄</span>
+              <span *ngSwitchCase="'figma'">🎨</span>
+              <span *ngSwitchDefault>📎</span>
+            </i>
+          </div>
+          <div class="file-info">
+            <h4>{{ file.name }}</h4>
+            <div class="file-meta">
+              <span>{{ formatFileSize(file.size) }}</span>
+              <span>{{ file.uploadedBy }}</span>
+              <span>{{ file.uploadedAt }}</span>
+            </div>
+          </div>
+          <button class="file-download">
+            <i class="icon">⬇️</i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>

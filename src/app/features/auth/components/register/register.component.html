@@ -1,0 +1,266 @@
+<!-- src/app/features/auth/components/register/register.component.html -->
+<div class="auth-container">
+  <div class="auth-header">
+    <div class="logo">
+      <h1>ProjeHub</h1>
+      <p>Kurumsal Proje Yönetim Sistemi</p>
+    </div>
+  </div>
+
+  <div class="auth-content">
+    <h2>Hesap Oluştur</h2>
+    <p class="subtitle">Ekibinizle birlikte çalışmaya başlayın</p>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="auth-form">
+      
+      <!-- Kişisel Bilgiler -->
+      <div class="form-section">
+        <h3>Kişisel Bilgiler</h3>
+        
+        <div class="form-row">
+          <div class="form-group half">
+            <label for="firstName">Ad</label>
+            <input
+              type="text"
+              id="firstName"
+              formControlName="firstName"
+              placeholder="Adınız"
+              [class.error]="isFieldInvalid('firstName')">
+            <div class="error-message" *ngIf="isFieldInvalid('firstName')">
+              {{ getFieldError('firstName') }}
+            </div>
+          </div>
+
+          <div class="form-group half">
+            <label for="lastName">Soyad</label>
+            <input
+              type="text"
+              id="lastName"
+              formControlName="lastName"
+              placeholder="Soyadınız"
+              [class.error]="isFieldInvalid('lastName')">
+            <div class="error-message" *ngIf="isFieldInvalid('lastName')">
+              {{ getFieldError('lastName') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">E-posta Adresi</label>
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            placeholder="ornek@sirket.com"
+            [class.error]="isFieldInvalid('email')"
+            autocomplete="email">
+          <div class="error-message" *ngIf="isFieldInvalid('email')">
+            {{ getFieldError('email') }}
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group half">
+            <label for="password">Şifre</label>
+            <div class="input-wrapper">
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                id="password"
+                formControlName="password"
+                placeholder="Şifrenizi girin"
+                [class.error]="isFieldInvalid('password')"
+                autocomplete="new-password">
+              <button
+                type="button"
+                class="password-toggle"
+                (click)="togglePasswordVisibility()">
+                <i [class]="showPassword ? 'icon-eye-off' : 'icon-eye'"></i>
+              </button>
+            </div>
+            
+            <!-- Şifre Güçlülük Göstergesi -->
+            <div class="password-strength" *ngIf="registerForm.get('password')?.value">
+              <div class="strength-bar">
+                <div 
+                  class="strength-fill" 
+                  [style.width]="getPasswordStrength().width"
+                  [style.background-color]="getPasswordStrength().color">
+                </div>
+              </div>
+              <span class="strength-text" [style.color]="getPasswordStrength().color">
+                {{ getPasswordStrength().strength }}
+              </span>
+            </div>
+
+            <div class="error-message" *ngIf="isFieldInvalid('password')">
+              {{ getFieldError('password') }}
+            </div>
+          </div>
+
+          <div class="form-group half">
+            <label for="confirmPassword">Şifre Tekrarı</label>
+            <div class="input-wrapper">
+              <input
+                [type]="showConfirmPassword ? 'text' : 'password'"
+                id="confirmPassword"
+                formControlName="confirmPassword"
+                placeholder="Şifrenizi tekrar girin"
+                [class.error]="isFieldInvalid('confirmPassword')"
+                autocomplete="new-password">
+              <button
+                type="button"
+                class="password-toggle"
+                (click)="toggleConfirmPasswordVisibility()">
+                <i [class]="showConfirmPassword ? 'icon-eye-off' : 'icon-eye'"></i>
+              </button>
+            </div>
+            <div class="error-message" *ngIf="isFieldInvalid('confirmPassword')">
+              {{ getFieldError('confirmPassword') }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rol Seçimi -->
+      <div class="form-section">
+        <h3>Rol Bilgileri</h3>
+        
+        <div class="form-group">
+          <label for="role">Rolünüz</label>
+          <select id="role" formControlName="role" [class.error]="isFieldInvalid('role')">
+            <option *ngFor="let role of userRoles" [value]="role">
+              {{ getRoleDisplayName(role) }}
+            </option>
+          </select>
+          <div class="error-message" *ngIf="isFieldInvalid('role')">
+            {{ getFieldError('role') }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Çalışma Alanı Seçimi -->
+      <div class="form-section">
+        <h3>Çalışma Alanı</h3>
+        
+        <div class="workspace-options">
+          <label class="radio-option">
+            <input type="radio" formControlName="workspaceOption" value="existing">
+            <span class="radio-custom"></span>
+            <div class="option-content">
+              <strong>Mevcut Çalışma Alanına Katıl</strong>
+              <p>Halihazırda oluşturulmuş bir çalışma alanına dahil ol</p>
+            </div>
+          </label>
+
+          <label class="radio-option">
+            <input type="radio" formControlName="workspaceOption" value="new">
+            <span class="radio-custom"></span>
+            <div class="option-content">
+              <strong>Yeni Çalışma Alanı Oluştur</strong>
+              <p>Kendi ekibiniz için yeni bir çalışma alanı kur</p>
+            </div>
+          </label>
+
+          <label class="radio-option">
+            <input type="radio" formControlName="workspaceOption" value="invite">
+            <span class="radio-custom"></span>
+            <div class="option-content">
+              <strong>Davet Kodu ile Katıl</strong>
+              <p>Size gönderilen davet kodu ile katılın</p>
+            </div>
+          </label>
+        </div>
+
+        <!-- Mevcut Workspace Seçimi -->
+        <div class="form-group" *ngIf="registerForm.get('workspaceOption')?.value === 'existing'">
+          <label for="workspaceId">Çalışma Alanı Seçin</label>
+          <select id="workspaceId" formControlName="workspaceId" [class.error]="isFieldInvalid('workspaceId')">
+            <option value="">Seçiniz...</option>
+            <option *ngFor="let workspace of availableWorkspaces" [value]="workspace.id">
+              {{ workspace.name }} ({{ workspace.memberCount }} üye)
+            </option>
+          </select>
+          <div class="error-message" *ngIf="isFieldInvalid('workspaceId')">
+            {{ getFieldError('workspaceId') }}
+          </div>
+        </div>
+
+        <!-- Yeni Workspace Oluşturma -->
+        <div *ngIf="registerForm.get('workspaceOption')?.value === 'new'">
+          <div class="form-group">
+            <label for="newWorkspaceName">Çalışma Alanı Adı</label>
+            <input
+              type="text"
+              id="newWorkspaceName"
+              formControlName="newWorkspaceName"
+              placeholder="Şirket Adı veya Takım Adı"
+              [class.error]="isFieldInvalid('newWorkspaceName')">
+            <div class="error-message" *ngIf="isFieldInvalid('newWorkspaceName')">
+              {{ getFieldError('newWorkspaceName') }}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="newWorkspaceDescription">Açıklama (İsteğe Bağlı)</label>
+            <textarea
+              id="newWorkspaceDescription"
+              formControlName="newWorkspaceDescription"
+              placeholder="Çalışma alanınızı kısaca açıklayın"
+              rows="3"></textarea>
+          </div>
+        </div>
+
+        <!-- Davet Kodu -->
+        <div class="form-group" *ngIf="registerForm.get('workspaceOption')?.value === 'invite'">
+          <label for="inviteCode">Davet Kodu</label>
+          <input
+            type="text"
+            id="inviteCode"
+            formControlName="inviteCode"
+            placeholder="DEMO123"
+            [class.error]="isFieldInvalid('inviteCode')"
+            style="text-transform: uppercase;">
+          <div class="error-message" *ngIf="isFieldInvalid('inviteCode')">
+            {{ getFieldError('inviteCode') }}
+          </div>
+          <p class="help-text">Demo kodlar: DEMO123, TECH456, MARKET789</p>
+        </div>
+      </div>
+
+      <!-- Kullanım Şartları -->
+      <div class="form-group">
+        <label class="checkbox-wrapper">
+          <input type="checkbox" formControlName="agreeToTerms">
+          <span class="checkmark"></span>
+          <span class="terms-text">
+            <a href="#" class="link">Kullanım Şartları</a> ve 
+            <a href="#" class="link">Gizlilik Politikası</a>'nı okudum ve kabul ediyorum.
+          </span>
+        </label>
+        <div class="error-message" *ngIf="isFieldInvalid('agreeToTerms')">
+          {{ getFieldError('agreeToTerms') }}
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        class="btn-primary"
+        [disabled]="isLoading"
+        [class.loading]="isLoading">
+        <span *ngIf="!isLoading">Hesap Oluştur</span>
+        <span *ngIf="isLoading" class="loading-spinner"></span>
+        <span *ngIf="isLoading">Hesap oluşturuluyor...</span>
+      </button>
+
+      <!-- Login Link -->
+      <div class="auth-footer">
+        <p>Zaten hesabınız var mı?
+          <a href="#" (click)="navigateToLogin(); $event.preventDefault()" class="login-link">
+            Giriş Yap
+          </a>
+        </p>
+      </div>
+    </form>
+  </div>
+</div>

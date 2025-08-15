@@ -1,0 +1,231 @@
+<!-- src/app/features/dashboard/components/dashboard/dashboard.component.html -->
+<div class="dashboard-container">
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div class="header-content">
+      <div class="welcome-section">
+        <div class="greeting">
+          <h1>{{ getGreeting() }}, {{ currentUser?.firstName }}! 👋</h1>
+          <p class="user-role">{{ getRoleDisplayName() }} • {{ currentTime }}</p>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <button class="btn btn-users" (click)="navigateToUsers()">
+          <i class="icon">👥</i>
+          Kullanıcılar
+        </button>
+        <button class="btn btn-settings" (click)="navigateToSettings()">
+          <i class="icon">⚙️</i>
+          Ayarlar
+        </button>
+        <button class="btn btn-logout" (click)="logout()">
+          <i class="icon">🚪</i>
+          Çıkış
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dashboard-main">
+    <!-- Stats Grid -->
+    <section class="stats-section">
+      <div class="stats-grid">
+        <div class="stat-card primary">
+          <div class="stat-icon">📊</div>
+          <div class="stat-content">
+            <h3>{{ stats.totalProjects }}</h3>
+            <p>Toplam Proje</p>
+            <div class="stat-detail">{{ stats.activeProjects }} aktif</div>
+          </div>
+          <div class="stat-trend positive">+12%</div>
+        </div>
+
+        <div class="stat-card success">
+          <div class="stat-icon">✅</div>
+          <div class="stat-content">
+            <h3>{{ stats.completedTasks }}</h3>
+            <p>Tamamlanan Görev</p>
+            <div class="stat-detail">Bu ay</div>
+          </div>
+          <div class="stat-trend positive">+8%</div>
+        </div>
+
+        <div class="stat-card warning">
+          <div class="stat-icon">⏰</div>
+          <div class="stat-content">
+            <h3>{{ stats.pendingTasks }}</h3>
+            <p>Bekleyen Görev</p>
+            <div class="stat-detail">{{ stats.overdueItems }} gecikmiş</div>
+          </div>
+          <div class="stat-trend negative">-5%</div>
+        </div>
+
+        <div class="stat-card info clickable" (click)="navigateToUsers()">
+          <div class="stat-icon">👥</div>
+          <div class="stat-content">
+            <h3>{{ stats.teamMembers }}</h3>
+            <p>Ekip Üyesi</p>
+            <div class="stat-detail">Yönetim için tıklayın</div>
+          </div>
+          <div class="stat-trend positive">+2</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Content Grid -->
+    <div class="content-grid">
+      <!-- Recent Projects -->
+      <section class="projects-section">
+        <div class="section-header">
+          <h2>Son Projeler</h2>
+          <button class="btn btn-link" (click)="navigateToProjects()">
+            Tümünü Gör →
+          </button>
+        </div>
+        
+        <div class="projects-grid">
+          <div *ngFor="let project of recentProjects" 
+               class="project-card" 
+               [class]="'status-' + project.status"
+               (click)="viewProject(project.id)">
+            <div class="project-header">
+              <h3>{{ project.name }}</h3>
+              <span class="project-status">{{ getProjectStatusText(project.status) }}</span>
+            </div>
+            
+            <p class="project-description">{{ project.description }}</p>
+            
+            <div class="project-progress">
+              <div class="progress-info">
+                <span>İlerleme</span>
+                <span>{{ project.progress }}%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" [style.width.%]="project.progress"></div>
+              </div>
+            </div>
+            
+            <div class="project-footer">
+              <div class="project-stats">
+                <span class="stat-item">
+                  <i class="icon">📋</i>
+                  {{ project.tasksCompleted }}/{{ project.tasksTotal }}
+                </span>
+                <span class="stat-item">
+                  <i class="icon">👥</i>
+                  {{ project.teamMembers }}
+                </span>
+              </div>
+              <div class="project-priority priority-{{ project.priority }}">
+                {{ getPriorityText(project.priority) }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Tasks -->
+      <section class="tasks-section">
+        <div class="section-header">
+          <h2>Son Görevler</h2>
+          <button class="btn btn-link" (click)="navigateToTasks()">
+            Tümünü Gör →
+          </button>
+        </div>
+        
+        <div class="tasks-list">
+          <div *ngFor="let task of recentTasks" 
+               class="task-item" 
+               [class]="'status-' + task.status"
+               (click)="viewTask(task.id)">
+            <div class="task-status-indicator"></div>
+            
+            <div class="task-content">
+              <h4>{{ task.title }}</h4>
+              <div class="task-meta">
+                <span class="task-project">{{ task.project }}</span>
+                <span class="task-assignee">{{ task.assignee }}</span>
+              </div>
+            </div>
+            
+            <div class="task-actions">
+              <span class="task-priority priority-{{ task.priority }}">
+                {{ getPriorityText(task.priority) }}
+              </span>
+              <span class="task-status">{{ getTaskStatusText(task.status) }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Quick Actions -->
+    <section class="quick-actions">
+      <h2>Hızlı İşlemler</h2>
+      <div class="actions-grid">
+        <!-- Yeni Proje -->
+        <button class="action-card primary" (click)="navigateToProjects()">
+          <div class="action-icon">📁</div>
+          <div class="action-content">
+            <h3>Yeni Proje</h3>
+            <p>Proje oluştur ve ekip ata</p>
+          </div>
+          <div class="action-badge">+</div>
+        </button>
+
+        <!-- Görev Ekle -->
+        <button class="action-card success" (click)="navigateToTasks()">
+          <div class="action-icon">📝</div>
+          <div class="action-content">
+            <h3>Görev Ekle</h3>
+            <p>Yeni görev tanımla</p>
+          </div>
+          <div class="action-badge">{{ stats.pendingTasks }}</div>
+        </button>
+
+        <!-- Kullanıcı Yönetimi -->
+        <button class="action-card info" (click)="navigateToUsers()">
+          <div class="action-icon">👥</div>
+          <div class="action-content">
+            <h3>Kullanıcı Yönetimi</h3>
+            <p>Kullanıcıları yönet ve roller ata</p>
+          </div>
+          <div class="action-badge">{{ stats.teamMembers }}</div>
+        </button>
+
+        <!-- Raporlar -->
+        <button class="action-card warning" (click)="navigateToReports()">
+          <div class="action-icon">📊</div>
+          <div class="action-content">
+            <h3>Raporlar</h3>
+            <p>İlerleme raporlarını gör</p>
+          </div>
+          <div class="action-badge">📈</div>
+        </button>
+
+        <!-- Ayarlar -->
+        <button class="action-card secondary" (click)="navigateToSettings()">
+          <div class="action-icon">⚙️</div>
+          <div class="action-content">
+            <h3>Ayarlar</h3>
+            <p>Sistem ayarlarını düzenle</p>
+          </div>
+          <div class="action-badge">⚙️</div>
+        </button>
+
+        <!-- Bildirimler -->
+        <button class="action-card danger" (click)="navigateToNotifications()">
+          <div class="action-icon">🔔</div>
+          <div class="action-content">
+            <h3>Bildirimler</h3>
+            <p>Yeni bildirimleri gör</p>
+          </div>
+          <div class="action-badge notification" *ngIf="unreadNotifications > 0">
+            {{ unreadNotifications }}
+          </div>
+        </button>
+      </div>
+    </section>
+  </main>
+</div>

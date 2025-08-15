@@ -1,0 +1,540 @@
+<!-- src/app/features/projects/components/project-list/project-list.component.html -->
+<div class="project-list-container">
+  
+  <!-- Header -->
+  <div class="header-section">
+    <div class="title-area">
+      <button class="btn-back" (click)="goBack()">
+        <i class="icon">←</i>
+        Geri
+      </button>
+      <div class="title-content">
+        <h1 class="page-title">📋 Proje Yönetimi</h1>
+        <p class="page-description">Projeleri yönetin, ilerlemeyi takip edin ve ekip performansını analiz edin</p>
+      </div>
+    </div>
+    
+    <div class="header-actions">
+      <button class="btn btn-outline" (click)="exportProjects()">
+        <i class="icon">📊</i>
+        Export
+      </button>
+      <button class="btn btn-primary" (click)="addNewProject()">
+        <i class="icon">➕</i>
+        Yeni Proje
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card primary">
+      <div class="stat-content">
+        <div class="stat-number">{{ stats.totalProjects }}</div>
+        <div class="stat-label">Toplam Proje</div>
+      </div>
+      <div class="stat-icon">📋</div>
+    </div>
+    
+    <div class="stat-card success">
+      <div class="stat-content">
+        <div class="stat-number">{{ stats.activeProjects }}</div>
+        <div class="stat-label">Aktif Proje</div>
+      </div>
+      <div class="stat-icon">🚀</div>
+    </div>
+    
+    <div class="stat-card info">
+      <div class="stat-content">
+        <div class="stat-number">{{ stats.completedProjects }}</div>
+        <div class="stat-label">Tamamlanan</div>
+      </div>
+      <div class="stat-icon">✅</div>
+    </div>
+    
+    <div class="stat-card warning">
+      <div class="stat-content">
+        <div class="stat-number">{{ stats.overdueProjects }}</div>
+        <div class="stat-label">Gecikmiş</div>
+      </div>
+      <div class="stat-icon">⏰</div>
+    </div>
+
+    <div class="stat-card budget">
+      <div class="stat-content">
+        <div class="stat-number">{{ formatCurrency(stats.totalBudget) }}</div>
+        <div class="stat-label">Toplam Bütçe</div>
+        <div class="stat-detail">{{ formatCurrency(stats.spentBudget) }} harcanmış</div>
+      </div>
+      <div class="stat-icon">💰</div>
+    </div>
+
+    <div class="stat-card progress">
+      <div class="stat-content">
+        <div class="stat-number">%{{ (stats.averageProgress || 0).toFixed(0) }}</div>
+        <div class="stat-label">Ortalama İlerleme</div>
+      </div>
+      <div class="stat-icon">📈</div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-section">
+    <div class="filter-row">
+      <!-- Search -->
+      <div class="filter-group">
+        <label class="filter-label">🔍 Ara</label>
+        <input 
+          type="text" 
+          class="filter-input"
+          placeholder="Proje adı, açıklama, müşteri..."
+          [(ngModel)]="filters.search"
+          (input)="applyFilters()"
+        >
+      </div>
+
+      <!-- Status Filter -->
+      <div class="filter-group">
+        <label class="filter-label">📊 Durum</label>
+        <select 
+          class="filter-select"
+          [(ngModel)]="filters.status"
+          (change)="applyFilters()"
+        >
+          <option value="">Tüm Durumlar</option>
+          <option *ngFor="let status of statusOptions" [value]="status.value">
+            {{ status.label }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Priority Filter -->
+      <div class="filter-group">
+        <label class="filter-label">🎯 Öncelik</label>
+        <select 
+          class="filter-select"
+          [(ngModel)]="filters.priority"
+          (change)="applyFilters()"
+        >
+          <option value="">Tüm Öncelikler</option>
+          <option *ngFor="let priority of priorityOptions" [value]="priority.value">
+            {{ priority.label }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Sort Options -->
+      <div class="filter-group">
+        <label class="filter-label">📊 Sırala</label>
+        <select 
+          class="filter-select"
+          [(ngModel)]="filters.sortBy"
+          (change)="applyFilters()"
+        >
+          <option value="name">Proje Adı</option>
+          <option value="startDate">Başlangıç Tarihi</option>
+          <option value="dueDate">Bitiş Tarihi</option>
+          <option value="progress">İlerleme</option>
+          <option value="budget">Bütçe</option>
+        </select>
+      </div>
+
+      <!-- Sort Order -->
+      <div class="filter-group">
+        <label class="filter-label">🔽 Düzen</label>
+        <select 
+          class="filter-select"
+          [(ngModel)]="filters.sortOrder"
+          (change)="applyFilters()"
+        >
+          <option value="asc">Artan</option>
+          <option value="desc">Azalan</option>
+        </select>
+      </div>
+
+      <!-- View Mode -->
+      <div class="filter-group">
+        <label class="filter-label">👁️ Görünüm</label>
+        <div class="view-toggle">
+          <button 
+            class="view-btn"
+            [class.active]="viewMode === 'grid'"
+            (click)="viewMode = 'grid'"
+          >
+            ⚏
+          </button>
+          <button 
+            class="view-btn"
+            [class.active]="viewMode === 'table'"
+            (click)="viewMode = 'table'"
+          >
+            📋
+          </button>
+        </div>
+      </div>
+
+      <!-- Reset -->
+      <div class="filter-group">
+        <button class="btn btn-outline btn-sm" (click)="resetFilters()">
+          🔄 Sıfırla
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk Actions -->
+  <div class="bulk-actions" *ngIf="showBulkActions">
+    <div class="bulk-info">
+      <span class="selected-count">{{ selectedProjects.size }} proje seçildi</span>
+    </div>
+    <div class="bulk-buttons">
+      <button class="btn btn-secondary btn-sm" (click)="bulkAction('archive')">
+        📦 Arşivle
+      </button>
+      <button class="btn btn-info btn-sm" (click)="bulkAction('export')">
+        📤 Export
+      </button>
+      <button class="btn btn-danger btn-sm" (click)="bulkAction('delete')">
+        🗑️ Sil
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-container" *ngIf="isLoading">
+    <div class="loading-spinner"></div>
+    <p>Projeler yükleniyor...</p>
+  </div>
+
+  <!-- Projects Grid View -->
+  <div class="projects-grid-container" *ngIf="!isLoading && viewMode === 'grid'">
+    <div class="projects-grid">
+      <div *ngFor="let project of paginatedProjects" class="project-card" [class]="'status-' + project.status">
+        <div class="project-card-header">
+          <input 
+            type="checkbox" 
+            class="project-checkbox"
+            [checked]="selectedProjects.has(project.id)"
+            (change)="toggleProjectSelection(project.id)"
+          >
+          <div class="project-status">
+            <span 
+              class="status-badge" 
+              [style.backgroundColor]="getStatusColor(project.status)"
+            >
+              {{ getStatusLabel(project.status) }}
+            </span>
+          </div>
+        </div>
+        
+        <div class="project-card-body" (click)="viewProject(project.id)">
+          <div class="project-header">
+            <h3 class="project-name">{{ project.name }}</h3>
+            <span 
+              class="priority-badge" 
+              [style.backgroundColor]="getPriorityColor(project.priority)"
+            >
+              {{ getPriorityLabel(project.priority) }}
+            </span>
+          </div>
+          
+          <p class="project-description">{{ project.description }}</p>
+          
+          <div class="project-progress">
+            <div class="progress-info">
+              <span>İlerleme</span>
+              <span>{{ project.progress }}%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" [style.width.%]="project.progress"></div>
+            </div>
+          </div>
+          
+          <div class="project-details">
+            <div class="detail-item">
+              <span class="detail-label">👤 Proje Lideri:</span>
+              <div class="manager-info">
+                <img [src]="project.manager.avatar" [alt]="project.manager.name" class="manager-avatar">
+                <span class="manager-name">{{ project.manager.name }}</span>
+              </div>
+            </div>
+            
+            <div class="detail-item">
+              <span class="detail-label">🏢 Müşteri:</span>
+              <span class="detail-value">{{ project.client }}</span>
+            </div>
+            
+            <div class="detail-item">
+              <span class="detail-label">📅 Bitiş Tarihi:</span>
+              <span class="detail-value" [class.overdue]="isOverdue(project)">
+                {{ formatDate(project.dueDate) }}
+                <span *ngIf="getDaysRemaining(project.dueDate) >= 0" class="days-remaining">
+                  ({{ getDaysRemaining(project.dueDate) }} gün kaldı)
+                </span>
+                <span *ngIf="getDaysRemaining(project.dueDate) < 0" class="overdue-text">
+                  ({{ mathAbs(getDaysRemaining(project.dueDate)) }} gün gecikmiş)
+                </span>
+              </span>
+            </div>
+            
+            <div class="detail-item">
+              <span class="detail-label">💰 Bütçe:</span>
+              <span class="detail-value">
+                {{ formatCurrency(project.spent) }} / {{ formatCurrency(project.budget) }}
+                <div class="budget-bar">
+                  <div class="budget-fill" [style.width.%]="(project.spent / project.budget) * 100"></div>
+                </div>
+              </span>
+            </div>
+          </div>
+          
+          <div class="project-stats">
+            <div class="stat-item">
+              <span class="stat-number">{{ project.tasksCompleted }}</span>
+              <span class="stat-label">Tamamlanan Görev</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">{{ project.tasksTotal - project.tasksCompleted }}</span>
+              <span class="stat-label">Kalan Görev</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">{{ project.members.length + 1 }}</span>
+              <span class="stat-label">Ekip Üyesi</span>
+            </div>
+          </div>
+          
+          <div class="project-team">
+            <div class="team-avatars">
+              <img [src]="project.manager.avatar" [alt]="project.manager.name" class="team-avatar manager" title="{{ project.manager.name }} (Proje Lideri)">
+              <img *ngFor="let member of project.members.slice(0, 3)" 
+                   [src]="member.avatar" 
+                   [alt]="member.name" 
+                   class="team-avatar"
+                   [title]="member.name + ' (' + member.role + ')'">
+              <div *ngIf="project.members.length > 3" class="team-avatar more" [title]="'+' + (project.members.length - 3) + ' kişi daha'">
+                +{{ project.members.length - 3 }}
+              </div>
+            </div>
+          </div>
+          
+          <div class="project-tags">
+            <span *ngFor="let tag of project.tags" class="project-tag">{{ tag }}</span>
+          </div>
+        </div>
+        
+        <div class="project-card-actions">
+          <button 
+            class="btn btn-sm btn-outline" 
+            (click)="viewProject(project.id); $event.stopPropagation()"
+          >
+            👁️ Görüntüle
+          </button>
+          <button 
+            class="btn btn-sm btn-primary" 
+            (click)="editProject(project); $event.stopPropagation()"
+          >
+            ✏️ Düzenle
+          </button>
+          <button 
+            class="btn btn-sm btn-danger" 
+            (click)="deleteProject(project); $event.stopPropagation()"
+          >
+            🗑️ Sil
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State for Grid -->
+    <div class="empty-state" *ngIf="filteredProjects.length === 0">
+      <div class="empty-icon">📋</div>
+      <h3>Proje bulunamadı</h3>
+      <p>Arama kriterlerinize uygun proje bulunamadı.</p>
+      <button class="btn btn-primary" (click)="resetFilters()">Filtreleri Temizle</button>
+    </div>
+  </div>
+
+  <!-- Projects Table View -->
+  <div class="projects-table-container" *ngIf="!isLoading && viewMode === 'table'">
+    <table class="projects-table">
+      <thead>
+        <tr>
+          <th>
+            <input 
+              type="checkbox" 
+              [checked]="selectedProjects.size === paginatedProjects.length && paginatedProjects.length > 0"
+              (change)="toggleAllSelection()"
+            >
+          </th>
+          <th>Proje</th>
+          <th>Durum</th>
+          <th>Öncelik</th>
+          <th>İlerleme</th>
+          <th>Proje Lideri</th>
+          <th>Bitiş Tarihi</th>
+          <th>Bütçe</th>
+          <th>İşlemler</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let project of paginatedProjects" class="project-row">
+          <td>
+            <input 
+              type="checkbox" 
+              [checked]="selectedProjects.has(project.id)"
+              (change)="toggleProjectSelection(project.id)"
+            >
+          </td>
+          <td>
+            <div class="project-info" (click)="viewProject(project.id)">
+              <div class="project-main">
+                <h4 class="project-name">{{ project.name }}</h4>
+                <p class="project-client">{{ project.client }}</p>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span 
+              class="status-badge" 
+              [style.backgroundColor]="getStatusColor(project.status)"
+            >
+              {{ getStatusLabel(project.status) }}
+            </span>
+          </td>
+          <td>
+            <span 
+              class="priority-badge" 
+              [style.backgroundColor]="getPriorityColor(project.priority)"
+            >
+              {{ getPriorityLabel(project.priority) }}
+            </span>
+          </td>
+          <td>
+            <div class="progress-cell">
+              <div class="progress-bar-small">
+                <div class="progress-fill" [style.width.%]="project.progress"></div>
+              </div>
+              <span class="progress-text">{{ project.progress }}%</span>
+            </div>
+          </td>
+          <td>
+            <div class="manager-cell">
+              <img [src]="project.manager.avatar" [alt]="project.manager.name" class="manager-avatar-small">
+              <span class="manager-name">{{ project.manager.name }}</span>
+            </div>
+          </td>
+          <td>
+            <span class="due-date" [class.overdue]="isOverdue(project)">
+              {{ formatDate(project.dueDate) }}
+            </span>
+          </td>
+          <td>
+            <div class="budget-cell">
+              <div class="budget-amount">{{ formatCurrency(project.budget) }}</div>
+              <div class="budget-spent">{{ formatCurrency(project.spent) }} harcanmış</div>
+            </div>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button 
+                class="btn-icon btn-view" 
+                (click)="viewProject(project.id)"
+                title="Görüntüle"
+              >
+                👁️
+              </button>
+              <button 
+                class="btn-icon btn-edit" 
+                (click)="editProject(project)"
+                title="Düzenle"
+              >
+                ✏️
+              </button>
+              <button 
+                class="btn-icon btn-delete" 
+                (click)="deleteProject(project)"
+                title="Sil"
+              >
+                🗑️
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Empty State for Table -->
+    <div class="empty-state" *ngIf="filteredProjects.length === 0">
+      <div class="empty-icon">📋</div>
+      <h3>Proje bulunamadı</h3>
+      <p>Arama kriterlerinize uygun proje bulunamadı.</p>
+      <button class="btn btn-primary" (click)="resetFilters()">Filtreleri Temizle</button>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination-container" *ngIf="!isLoading && filteredProjects.length > 0">
+    <div class="pagination-info">
+      <span>
+        {{ (filters.currentPage - 1) * filters.itemsPerPage + 1 }} - 
+        {{ (filters.currentPage * filters.itemsPerPage) > filteredProjects.length ? filteredProjects.length : (filters.currentPage * filters.itemsPerPage) }} 
+        / {{ filteredProjects.length }} proje gösteriliyor
+      </span>
+    </div>
+    
+    <div class="pagination-controls">
+      <button 
+        class="btn btn-outline btn-sm"
+        [disabled]="filters.currentPage === 1"
+        (click)="filters.currentPage = filters.currentPage - 1"
+      >
+        ◀️ Önceki
+      </button>
+      
+      <div class="page-numbers">
+        <button 
+          *ngFor="let page of pageNumbers" 
+          class="page-btn"
+          [class.active]="page === filters.currentPage"
+          (click)="filters.currentPage = page"
+        >
+          {{ page }}
+        </button>
+      </div>
+      
+      <button 
+        class="btn btn-outline btn-sm"
+        [disabled]="filters.currentPage === totalPages"
+        (click)="filters.currentPage = filters.currentPage + 1"
+      >
+        Sonraki ▶️
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" *ngIf="showDeleteConfirm" (click)="showDeleteConfirm = false">
+  <div class="modal-content delete-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>⚠️ Proje Silme Onayı</h2>
+      <button class="modal-close" (click)="showDeleteConfirm = false">✕</button>
+    </div>
+    
+    <div class="modal-body">
+      <p>
+        <strong>{{ projectToDelete?.name }}</strong> 
+        projesini silmek istediğinizden emin misiniz?
+      </p>
+      <p class="warning-text">
+        ⚠️ Bu işlem geri alınamaz! Projenin tüm verileri kalıcı olarak silinecektir.
+      </p>
+    </div>
+    
+    <div class="modal-footer">
+      <button class="btn btn-outline" (click)="showDeleteConfirm = false">İptal</button>
+      <button class="btn btn-danger" (click)="confirmDelete()">🗑️ Sil</button>
+    </div>
+  </div>
+</div>

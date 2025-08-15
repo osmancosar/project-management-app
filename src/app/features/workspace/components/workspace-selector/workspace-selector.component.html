@@ -1,0 +1,121 @@
+<!-- src/app/features/workspace/components/workspace-selector/workspace-selector.component.html -->
+<div class="workspace-selector" (click)="$event.stopPropagation()">
+  <!-- Current Workspace Display -->
+  <div class="current-workspace" (click)="toggleDropdown()" [class.active]="isDropdownOpen">
+    <div class="workspace-info">
+      <div class="workspace-logo">
+        <img [src]="getWorkspaceLogo(currentWorkspace!)" [alt]="currentWorkspace.name" *ngIf="currentWorkspace">
+      </div>
+      <div class="workspace-details" *ngIf="currentWorkspace">
+        <div class="workspace-name">{{currentWorkspace.name}}</div>
+        <div class="workspace-role">{{getRoleDisplayName(getUserRoleInWorkspace(currentWorkspace)!)}}</div>
+      </div>
+    </div>
+    <div class="dropdown-arrow">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Dropdown Menu -->
+  <div class="workspace-dropdown" *ngIf="isDropdownOpen">
+    <div class="dropdown-header">
+      <h3>Çalışma Alanları</h3>
+      <div class="workspace-count">{{workspaces.length}} alan</div>
+    </div>
+
+    <!-- Workspace List -->
+    <div class="workspace-list">
+      <div *ngFor="let workspace of workspaces" 
+           class="workspace-item" 
+           [class.current]="workspace.id === currentWorkspace?.id"
+           (click)="selectWorkspace(workspace)">
+        
+        <div class="workspace-item-info">
+          <div class="workspace-item-logo">
+            <img [src]="getWorkspaceLogo(workspace)" [alt]="workspace.name">
+          </div>
+          <div class="workspace-item-details">
+            <div class="workspace-item-name">{{workspace.name}}</div>
+            <div class="workspace-item-meta">
+              <span class="member-count">{{workspace.stats.totalMembers}} üye</span>
+              <span class="role-badge" [class]="'role-' + getUserRoleInWorkspace(workspace)?.toLowerCase()">
+                {{getRoleDisplayName(getUserRoleInWorkspace(workspace)!)}}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="workspace-item-stats" *ngIf="workspace.id === currentWorkspace?.id">
+          <div class="stat-item">
+            <span class="stat-number">{{workspace.stats.totalProjects}}</span>
+            <span class="stat-label">Proje</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">{{workspace.stats.totalTasks}}</span>
+            <span class="stat-label">Görev</span>
+          </div>
+        </div>
+
+        <div class="workspace-item-actions" *ngIf="workspace.id !== currentWorkspace?.id">
+          <button class="action-btn" 
+                  *ngIf="canManageWorkspace(workspace)"
+                  (click)="manageWorkspace(); $event.stopPropagation()"
+                  title="Workspace Ayarları">
+            ⚙️
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="dropdown-actions">
+      <button class="action-button create-workspace" (click)="createNewWorkspace()">
+        <div class="action-icon">➕</div>
+        <div class="action-text">
+          <div class="action-title">Yeni Çalışma Alanı</div>
+          <div class="action-subtitle">Yeni bir ekip alanı oluştur</div>
+        </div>
+      </button>
+
+      <button class="action-button manage-workspace" 
+              *ngIf="currentWorkspace && canManageWorkspace(currentWorkspace)"
+              (click)="manageWorkspace()">
+        <div class="action-icon">⚙️</div>
+        <div class="action-text">
+          <div class="action-title">Ayarları Yönet</div>
+          <div class="action-subtitle">{{currentWorkspace.name}} ayarları</div>
+        </div>
+      </button>
+    </div>
+
+    <!-- Current Workspace Quick Info -->
+    <div class="current-workspace-info" *ngIf="currentWorkspace">
+      <div class="info-header">
+        <div class="info-title">{{currentWorkspace.name}}</div>
+        <div class="info-subtitle">Mevcut çalışma alanı</div>
+      </div>
+      <div class="info-stats">
+        <div class="info-stat">
+          <span class="info-stat-number">{{currentWorkspace.stats.activeProjects}}</span>
+          <span class="info-stat-label">Aktif Proje</span>
+        </div>
+        <div class="info-stat">
+          <span class="info-stat-number">{{currentWorkspace.stats.totalTasks}}</span>
+          <span class="info-stat-label">Toplam Görev</span>
+        </div>
+        <div class="info-stat">
+          <span class="info-stat-number">{{currentWorkspace.stats.totalMembers}}</span>
+          <span class="info-stat-label">Ekip Üyesi</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backdrop -->
+  <div class="workspace-backdrop" 
+       *ngIf="isDropdownOpen" 
+       (click)="isDropdownOpen = false">
+  </div>
+</div>

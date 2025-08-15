@@ -1,0 +1,691 @@
+<!-- src/app/features/tasks/components/task-list/task-list.component.html -->
+<div class="task-list-container">
+  
+  <!-- Header -->
+  <div class="header-section">
+    <div class="title-area">
+      <button class="btn-back" (click)="goBack()">
+        <i class="icon">←</i>
+        Geri
+      </button>
+      <div class="title-content">
+        <h1 class="page-title">✅ Görev Yönetimi</h1>
+        <p class="page-description">Görevleri takip edin, zaman yönetin ve ekip verimliliğini artırın</p>
+      </div>
+    </div>
+    
+    <div class="header-actions">
+      <button class="btn btn-outline" (click)="resetFilters()">
+        <i class="icon">🔄</i>
+        Filtreleri Sıfırla
+      </button>
+      <button class="btn btn-primary" (click)="addNewTask()">
+        <i class="icon">➕</i>
+        Yeni Görev
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card total">
+      <div class="stat-content">
+        <div class="stat-number">{{ stats.totalTasks }}</div>
+        <div class="stat-label">Toplam Görev</div>
+      </div>
+      <div class="stat-icon">📋</div>
+    </div>
+    
+    <div class="stat-card progress">
+      <div class="stat-content">
+        <div class="stat-number">{{ stats.inProgressTasks }}</div>
+        <div class="stat-label">Devam Ediyor</div>
+      </div>
+      <div class="stat-icon">🔄</div>
+    </div>
+    
+    <div class="stat-card completed">
+      <div class="stat-content">
+        <div class="stat-number">{{ stats.completedTasks }}</div>
+        <div class="stat-label">Tamamlandı</div>
+        <div class="stat-detail">Bu hafta {{ stats.tasksCompletedThisWeek }}</div>
+      </div>
+      <div class="stat-icon">✅</div>
+    </div>
+    
+    <div class="stat-card overdue">
+      <div class="stat-content">
+        <div class="stat-number">{{ stats.overdueTasks }}</div>
+        <div class="stat-label">Gecikmiş</div>
+      </div>
+      <div class="stat-icon">⏰</div>
+    </div>
+
+    <div class="stat-card time">
+      <div class="stat-content">
+        <div class="stat-number">{{ formatTime(stats.totalTimeLogged) }}</div>
+        <div class="stat-label">Toplam Zaman</div>
+        <div class="stat-detail">Ort: {{ stats.averageCompletionTime.toFixed(1) }}s</div>
+      </div>
+      <div class="stat-icon">⏱️</div>
+    </div>
+
+    <div class="stat-card backlog">
+      <div class="stat-content">
+        <div class="stat-number">{{ stats.backlogTasks }}</div>
+        <div class="stat-label">Backlog</div>
+      </div>
+      <div class="stat-icon">📝</div>
+    </div>
+  </div>
+
+  <!-- View Mode Toggle -->
+  <div class="view-mode-section">
+    <div class="view-toggle-buttons">
+      <button 
+        class="view-toggle-btn"
+        [class.active]="viewMode === 'list'"
+        (click)="viewMode = 'list'"
+      >
+        <i class="icon">📋</i>
+        Liste
+      </button>
+      <button 
+        class="view-toggle-btn"
+        [class.active]="viewMode === 'kanban'"
+        (click)="viewMode = 'kanban'"
+      >
+        <i class="icon">📊</i>
+        Kanban
+      </button>
+      <button 
+        class="view-toggle-btn"
+        [class.active]="viewMode === 'calendar'"
+        (click)="viewMode = 'calendar'"
+        disabled
+      >
+        <i class="icon">📅</i>
+        Takvim
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters (List View) -->
+  <div class="filters-section" *ngIf="viewMode === 'list'">
+    <div class="filter-row">
+      <!-- Search -->
+      <div class="filter-group">
+        <label class="filter-label">🔍 Ara</label>
+        <input 
+          type="text" 
+          class="filter-input"
+          placeholder="Görev adı, açıklama, etiket..."
+          [(ngModel)]="filters.search"
+          (input)="applyFilters()"
+        >
+      </div>
+
+      <!-- Status Filter -->
+      <div class="filter-group">
+        <label class="filter-label">📊 Durum</label>
+        <select 
+          class="filter-select"
+          [(ngModel)]="filters.status"
+          (change)="applyFilters()"
+        >
+          <option value="">Tüm Durumlar</option>
+          <option *ngFor="let status of statusOptions" [value]="status.value">
+            {{ status.icon }} {{ status.label }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Priority Filter -->
+      <div class="filter-group">
+        <label class="filter-label">🎯 Öncelik</label>
+        <select 
+          class="filter-select"
+          [(ngModel)]="filters.priority"
+          (change)="applyFilters()"
+        >
+          <option value="">Tüm Öncelikler</option>
+          <option *ngFor="let priority of priorityOptions" [value]="priority.value">
+            {{ priority.icon }} {{ priority.label }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Type Filter -->
+      <div class="filter-group">
+        <label class="filter-label">🏷️ Tip</label>
+        <select 
+          class="filter-select"
+          [(ngModel)]="filters.type"
+          (change)="applyFilters()"
+        >
+          <option value="">Tüm Tipler</option>
+          <option *ngFor="let type of typeOptions" [value]="type.value">
+            {{ type.icon }} {{ type.label }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Sort Options -->
+      <div class="filter-group">
+        <label class="filter-label">📊 Sırala</label>
+        <select 
+          class="filter-select"
+          [(ngModel)]="filters.sortBy"
+          (change)="applyFilters()"
+        >
+          <option value="created">Oluşturulma</option>
+          <option value="updated">Güncellenme</option>
+          <option value="dueDate">Son Tarih</option>
+          <option value="priority">Öncelik</option>
+          <option value="title">Başlık</option>
+        </select>
+      </div>
+
+      <!-- Sort Order -->
+      <div class="filter-group">
+        <label class="filter-label">🔽 Düzen</label>
+        <select 
+          class="filter-select"
+          [(ngModel)]="filters.sortOrder"
+          (change)="applyFilters()"
+        >
+          <option value="asc">Artan</option>
+          <option value="desc">Azalan</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-container" *ngIf="isLoading">
+    <div class="loading-spinner"></div>
+    <p>Görevler yükleniyor...</p>
+  </div>
+
+  <!-- List View -->
+  <div class="tasks-list-container" *ngIf="!isLoading && viewMode === 'list'">
+    <div class="tasks-list">
+      <div *ngFor="let task of paginatedTasks" class="task-item" [class]="'priority-' + task.priority">
+        <div class="task-item-left">
+          <input 
+            type="checkbox" 
+            class="task-checkbox"
+            [checked]="selectedTasks.has(task.id)"
+            (change)="toggleTaskSelection(task.id)"
+          >
+          
+          <div class="task-type-icon">
+            {{ getTypeInfo(task.type).icon }}
+          </div>
+        </div>
+        
+        <div class="task-item-content" (click)="viewTask(task.id)">
+          <div class="task-header">
+            <h3 class="task-title">{{ task.title }}</h3>
+            <div class="task-badges">
+              <span 
+                class="priority-badge" 
+                [style.backgroundColor]="getPriorityInfo(task.priority).color"
+              >
+                {{ getPriorityInfo(task.priority).icon }} {{ getPriorityInfo(task.priority).label }}
+              </span>
+              <span 
+                class="status-badge" 
+                [style.backgroundColor]="getStatusInfo(task.status).color"
+              >
+                {{ getStatusInfo(task.status).icon }} {{ getStatusInfo(task.status).label }}
+              </span>
+            </div>
+          </div>
+          
+          <p class="task-description">{{ task.description }}</p>
+          
+          <div class="task-meta">
+            <div class="task-meta-left">
+              <span class="task-project">
+                📁 {{ task.projectName }}
+              </span>
+              <span class="task-id">
+                #{{ task.id }}
+              </span>
+            </div>
+            
+            <div class="task-meta-right">
+              <span class="task-created">
+                📅 {{ formatDate(task.createdAt) }}
+              </span>
+              <span *ngIf="task.dueDate" class="task-due" [class.overdue]="isOverdue(task)">
+                ⏰ {{ formatDate(task.dueDate) }}
+                <span *ngIf="!isOverdue(task)" class="days-left">
+                  ({{ getDaysUntilDue(task) }} gün)
+                </span>
+                <span *ngIf="isOverdue(task)" class="overdue-text">
+                  ({{ mathAbs(getDaysUntilDue(task)) }} gün gecikmiş)
+                </span>
+              </span>
+            </div>
+          </div>
+          
+          <div class="task-details">
+            <div class="task-assignee" *ngIf="task.assignee">
+              <img [src]="task.assignee.avatar" [alt]="task.assignee.name" class="assignee-avatar">
+              <span class="assignee-name">{{ task.assignee.name }}</span>
+            </div>
+            
+            <div class="task-time" *ngIf="task.actualHours > 0 || task.estimatedHours">
+              <span class="time-logged">⏱️ {{ task.actualHours }}s</span>
+              <span *ngIf="task.estimatedHours" class="time-estimated">/ {{ task.estimatedHours }}s</span>
+            </div>
+            
+            <div class="task-comments" *ngIf="task.comments.length > 0">
+              💬 {{ task.comments.length }}
+            </div>
+            
+            <div class="task-subtasks" *ngIf="task.subtasks.length > 0">
+              📋 {{ getCompletedSubtasksCount(task) }}/{{ task.subtasks.length }}
+            </div>
+          </div>
+          
+          <div class="task-labels" *ngIf="task.labels.length > 0">
+            <span *ngFor="let label of task.labels" class="task-label">{{ label }}</span>
+          </div>
+        </div>
+        
+        <div class="task-item-actions">
+          <button 
+            class="btn-icon btn-view" 
+            (click)="viewTask(task.id); $event.stopPropagation()"
+            title="Görüntüle"
+          >
+            👁️
+          </button>
+          <button 
+            class="btn-icon btn-edit" 
+            (click)="editTask(task); $event.stopPropagation()"
+            title="Düzenle"
+          >
+            ✏️
+          </button>
+          <button 
+            class="btn-icon btn-delete" 
+            (click)="deleteTask(task); $event.stopPropagation()"
+            title="Sil"
+          >
+            🗑️
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container" *ngIf="filteredTasks.length > 0">
+      <div class="pagination-info">
+        <span>
+          {{ (filters.currentPage - 1) * filters.itemsPerPage + 1 }} - 
+          {{ (filters.currentPage * filters.itemsPerPage) > filteredTasks.length ? filteredTasks.length : (filters.currentPage * filters.itemsPerPage) }} 
+          / {{ filteredTasks.length }} görev gösteriliyor
+        </span>
+      </div>
+      
+      <div class="pagination-controls">
+        <button 
+          class="btn btn-outline btn-sm"
+          [disabled]="filters.currentPage === 1"
+          (click)="filters.currentPage = filters.currentPage - 1"
+        >
+          ◀️ Önceki
+        </button>
+        
+        <div class="page-numbers">
+          <button 
+            *ngFor="let page of pageNumbers" 
+            class="page-btn"
+            [class.active]="page === filters.currentPage"
+            (click)="filters.currentPage = page"
+          >
+            {{ page }}
+          </button>
+        </div>
+        
+        <button 
+          class="btn btn-outline btn-sm"
+          [disabled]="filters.currentPage === totalPages"
+          (click)="filters.currentPage = filters.currentPage + 1"
+        >
+          Sonraki ▶️
+        </button>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="filteredTasks.length === 0">
+      <div class="empty-icon">✅</div>
+      <h3>Görev bulunamadı</h3>
+      <p>Arama kriterlerinize uygun görev bulunamadı.</p>
+      <button class="btn btn-primary" (click)="resetFilters()">Filtreleri Temizle</button>
+    </div>
+  </div>
+
+  <!-- Kanban View -->
+  <div class="kanban-container" *ngIf="!isLoading && viewMode === 'kanban'">
+    <div class="kanban-board">
+      <div *ngFor="let column of kanbanColumns" class="kanban-column">
+        <div class="kanban-column-header">
+          <div class="column-title">
+            <span class="column-icon" [style.color]="column.color">●</span>
+            {{ column.title }}
+            <span class="task-count">({{ getTasksByStatus(column.id).length }})</span>
+          </div>
+          <div class="column-limit" *ngIf="column.limit">
+            <span class="limit-text">Max: {{ column.limit }}</span>
+          </div>
+        </div>
+        
+        <div class="kanban-column-body">
+          <div 
+            *ngFor="let task of getTasksByStatus(column.id)" 
+            class="kanban-task-card"
+            [class]="'priority-' + task.priority"
+            (click)="viewTask(task.id)"
+          >
+            <div class="card-header">
+              <div class="task-type">
+                {{ getTypeInfo(task.type).icon }}
+              </div>
+              <div class="task-id">#{{ task.id }}</div>
+            </div>
+            
+            <h4 class="card-title">{{ task.title }}</h4>
+            
+            <p class="card-description">{{ task.description }}</p>
+            
+            <div class="card-labels" *ngIf="task.labels.length > 0">
+              <span *ngFor="let label of task.labels.slice(0, 3)" class="card-label">{{ label }}</span>
+              <span *ngIf="task.labels.length > 3" class="more-labels">+{{ task.labels.length - 3 }}</span>
+            </div>
+            
+            <div class="card-meta">
+              <div class="card-priority">
+                <span 
+                  class="priority-indicator" 
+                  [style.backgroundColor]="getPriorityInfo(task.priority).color"
+                  [title]="getPriorityInfo(task.priority).label"
+                >
+                  {{ getPriorityInfo(task.priority).icon }}
+                </span>
+              </div>
+              
+              <div class="card-assignee" *ngIf="task.assignee">
+                <img [src]="task.assignee.avatar" [alt]="task.assignee.name" class="assignee-avatar-small">
+              </div>
+              
+              <div class="card-due" *ngIf="task.dueDate" [class.overdue]="isOverdue(task)">
+                <span class="due-icon">📅</span>
+                <span class="due-date">{{ formatDate(task.dueDate) }}</span>
+              </div>
+            </div>
+            
+            <div class="card-stats" *ngIf="task.comments.length > 0 || task.subtasks.length > 0 || task.actualHours > 0">
+              <div class="stat-item" *ngIf="task.comments.length > 0">
+                <span class="stat-icon">💬</span>
+                <span class="stat-value">{{ task.comments.length }}</span>
+              </div>
+              <div class="stat-item" *ngIf="task.subtasks.length > 0">
+                <span class="stat-icon">📋</span>
+                <span class="stat-value">{{ getCompletedSubtasksCount(task) }}/{{ task.subtasks.length }}</span>
+              </div>
+              <div class="stat-item" *ngIf="task.actualHours > 0">
+                <span class="stat-icon">⏱️</span>
+                <span class="stat-value">{{ task.actualHours }}s</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Add Task Button -->
+          <button class="add-task-btn" (click)="addNewTask()">
+            <span class="add-icon">➕</span>
+            Görev Ekle
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calendar View -->
+  <div class="calendar-container" *ngIf="!isLoading && viewMode === 'calendar'">
+    <div class="calendar-placeholder">
+      <div class="placeholder-icon">📅</div>
+      <h3>Takvim Görünümü</h3>
+      <p>Takvim görünümü yakında eklenecek...</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Task Modal -->
+<div class="modal-overlay" *ngIf="showTaskModal" (click)="closeTaskModal()">
+  <div class="modal-content task-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ editingTask ? 'Görevi Düzenle' : 'Yeni Görev Ekle' }}</h2>
+      <button class="modal-close" (click)="closeTaskModal()">✕</button>
+    </div>
+    
+    <div class="modal-body">
+      <form [formGroup]="taskForm" (ngSubmit)="onTaskSubmit()">
+        
+        <!-- Temel Bilgiler -->
+        <div class="form-section">
+          <h3 class="section-title">📋 Temel Bilgiler</h3>
+          
+          <div class="form-group">
+            <label class="form-label">Görev Başlığı *</label>
+            <input 
+              type="text" 
+              class="form-input"
+              [class.error]="isFieldInvalid('title')"
+              formControlName="title"
+              placeholder="Görev başlığını girin..."
+            >
+            <div class="error-message" *ngIf="isFieldInvalid('title')">
+              {{ getFieldError('title') }}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Açıklama *</label>
+            <textarea 
+              class="form-textarea"
+              [class.error]="isFieldInvalid('description')"
+              formControlName="description"
+              placeholder="Görev detaylarını açıklayın..."
+              rows="4"
+            ></textarea>
+            <div class="error-message" *ngIf="isFieldInvalid('description')">
+              {{ getFieldError('description') }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Kategori ve Atama -->
+        <div class="form-section">
+          <h3 class="section-title">🎯 Kategori ve Atama</h3>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Proje *</label>
+              <select 
+                class="form-select"
+                [class.error]="isFieldInvalid('projectId')"
+                formControlName="projectId"
+              >
+                <option value="">Proje seçin...</option>
+                <option *ngFor="let project of availableProjects" [value]="project.id">
+                  {{ project.name }}
+                </option>
+              </select>
+              <div class="error-message" *ngIf="isFieldInvalid('projectId')">
+                {{ getFieldError('projectId') }}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Atanan Kişi</label>
+              <select class="form-select" formControlName="assigneeId">
+                <option value="">Kişi seçin...</option>
+                <option *ngFor="let assignee of availableAssignees" [value]="assignee.id">
+                  {{ assignee.name }}
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Görev Tipi *</label>
+              <div class="type-options">
+                <div 
+                  *ngFor="let type of typeOptions" 
+                  class="type-option"
+                  [class.selected]="taskForm.get('type')?.value === type.value"
+                  (click)="taskForm.patchValue({type: type.value})"
+                >
+                  <span class="type-icon">{{ type.icon }}</span>
+                  <span class="type-label">{{ type.label }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Öncelik *</label>
+              <div class="priority-options">
+                <div 
+                  *ngFor="let priority of priorityOptions" 
+                  class="priority-option"
+                  [class.selected]="taskForm.get('priority')?.value === priority.value"
+                  (click)="taskForm.patchValue({priority: priority.value})"
+                >
+                  <span class="priority-icon">{{ priority.icon }}</span>
+                  <span class="priority-label">{{ priority.label }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarih ve Süre -->
+        <div class="form-section">
+          <h3 class="section-title">📅 Tarih ve Süre</h3>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Bitiş Tarihi</label>
+              <input 
+                type="date" 
+                class="form-input"
+                formControlName="dueDate"
+              >
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Tahmini Süre (saat)</label>
+              <input 
+                type="number" 
+                class="form-input"
+                [class.error]="isFieldInvalid('estimatedHours')"
+                formControlName="estimatedHours"
+                placeholder="0"
+                min="0.5"
+                max="100"
+                step="0.5"
+              >
+              <div class="error-message" *ngIf="isFieldInvalid('estimatedHours')">
+                {{ getFieldError('estimatedHours') }}
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Story Puanı</label>
+              <input 
+                type="number" 
+                class="form-input"
+                [class.error]="isFieldInvalid('storyPoints')"
+                formControlName="storyPoints"
+                placeholder="0"
+                min="1"
+                max="100"
+              >
+              <div class="error-message" *ngIf="isFieldInvalid('storyPoints')">
+                {{ getFieldError('storyPoints') }}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Etiketler</label>
+              <input 
+                type="text" 
+                class="form-input"
+                formControlName="labels"
+                placeholder="frontend, urgent, api (virgülle ayırın)"
+              >
+              <p class="helper-text">Etiketleri virgülle ayırarak girin</p>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    
+    <div class="modal-footer">
+      <button 
+        type="button" 
+        class="btn btn-outline"
+        (click)="closeTaskModal()"
+        [disabled]="isSubmitting"
+      >
+        İptal
+      </button>
+      <button 
+        type="button" 
+        class="btn btn-primary"
+        (click)="onTaskSubmit()"
+        [disabled]="taskForm.invalid || isSubmitting"
+      >
+        <span *ngIf="!isSubmitting">
+          {{ editingTask ? '💾 Güncelle' : '✅ Oluştur' }}
+        </span>
+        <span *ngIf="isSubmitting">⏳ Kaydediliyor...</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" *ngIf="showDeleteConfirm" (click)="showDeleteConfirm = false">
+  <div class="modal-content delete-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>⚠️ Görev Silme Onayı</h2>
+      <button class="modal-close" (click)="showDeleteConfirm = false">✕</button>
+    </div>
+    
+    <div class="modal-body">
+      <p>
+        <strong>{{ taskToDelete?.title }}</strong> 
+        görevini silmek istediğinizden emin misiniz?
+      </p>
+      <p class="warning-text">
+        ⚠️ Bu işlem geri alınamaz! Görevin tüm verileri kalıcı olarak silinecektir.
+      </p>
+    </div>
+    
+    <div class="modal-footer">
+      <button class="btn btn-outline" (click)="showDeleteConfirm = false">İptal</button>
+      <button class="btn btn-danger" (click)="confirmDelete()">🗑️ Sil</button>
+    </div>
+  </div>
+</div>

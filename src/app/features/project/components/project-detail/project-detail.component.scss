@@ -1,0 +1,928 @@
+// src/app/features/projects/components/project-detail/project-detail.component.scss
+.project-detail-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+// Project Header
+.project-header {
+  background: white;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  padding: 2rem 0 1rem 0;
+
+  .header-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2rem;
+
+    .header-left {
+      flex: 1;
+
+      .btn-back {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: #f8f9fa;
+        border: none;
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        color: #4a5568;
+        font-weight: 600;
+        cursor: pointer;
+        margin-bottom: 1.5rem;
+        transition: all 0.3s ease;
+
+        &:hover {
+          background: #e2e8f0;
+          transform: translateX(-2px);
+        }
+
+        .icon {
+          font-size: 1.2rem;
+        }
+      }
+
+      .project-info {
+        .project-title-row {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+          margin-bottom: 1rem;
+
+          h1 {
+            font-size: 2.2rem;
+            color: #2d3748;
+            font-weight: 800;
+            margin: 0;
+          }
+
+          .project-status {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+
+            &.status-active {
+              background: rgba(72, 187, 120, 0.1);
+              color: #38a169;
+            }
+
+            &.status-completed {
+              background: rgba(66, 153, 225, 0.1);
+              color: #3182ce;
+            }
+
+            &.status-planning {
+              background: rgba(237, 137, 54, 0.1);
+              color: #dd6b20;
+            }
+
+            &.status-on-hold {
+              background: rgba(245, 101, 101, 0.1);
+              color: #e53e3e;
+            }
+          }
+
+          .project-priority {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+
+            &.priority-high {
+              background: rgba(245, 101, 101, 0.1);
+              color: #e53e3e;
+            }
+
+            &.priority-medium {
+              background: rgba(237, 137, 54, 0.1);
+              color: #dd6b20;
+            }
+
+            &.priority-low {
+              background: rgba(72, 187, 120, 0.1);
+              color: #38a169;
+            }
+          }
+        }
+
+        .project-description {
+          color: #718096;
+          font-size: 1.1rem;
+          line-height: 1.6;
+          margin-bottom: 1.5rem;
+        }
+
+        .project-meta {
+          display: flex;
+          gap: 2rem;
+          flex-wrap: wrap;
+
+          .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #4a5568;
+            font-weight: 500;
+
+            .icon {
+              font-size: 1.1rem;
+            }
+          }
+        }
+      }
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 1rem;
+      flex-shrink: 0;
+
+      .btn {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+
+        .icon {
+          font-size: 1rem;
+        }
+
+        &.btn-secondary {
+          background: #edf2f7;
+          color: #4a5568;
+
+          &:hover {
+            background: #e2e8f0;
+            transform: translateY(-1px);
+          }
+        }
+
+        &.btn-primary {
+          background: linear-gradient(135deg, #667eea, #764ba2);
+          color: white;
+
+          &:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+          }
+        }
+      }
+    }
+  }
+
+  .progress-section {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1.5rem 2rem 0 2rem;
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+      color: #4a5568;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      overflow: hidden;
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        border-radius: 4px;
+        transition: width 0.5s ease;
+      }
+    }
+  }
+}
+
+// Tabs Navigation
+.tabs-nav {
+  background: white;
+  padding: 0;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+  position: sticky;
+  top: 0;
+  z-index: 90;
+
+  display: flex;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
+
+  .tab-btn {
+    background: none;
+    border: none;
+    padding: 1rem 1.5rem;
+    cursor: pointer;
+    font-weight: 600;
+    color: #718096;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s ease;
+
+    &:hover {
+      color: #667eea;
+      background: rgba(102, 126, 234, 0.05);
+    }
+
+    &.active {
+      color: #667eea;
+      border-bottom-color: #667eea;
+      background: rgba(102, 126, 234, 0.05);
+    }
+  }
+}
+
+// Tab Content
+.tab-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+// Overview Tab
+.overview-tab {
+  .overview-grid {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .stats-section {
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+
+      .stat-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+
+        &::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 4px;
+        }
+
+        &.primary::before { background: linear-gradient(90deg, #667eea, #764ba2); }
+        &.success::before { background: linear-gradient(90deg, #48bb78, #38a169); }
+        &.warning::before { background: linear-gradient(90deg, #ed8936, #dd6b20); }
+        &.info::before { background: linear-gradient(90deg, #4299e1, #3182ce); }
+
+        .stat-icon {
+          font-size: 2.5rem;
+          margin-bottom: 1rem;
+        }
+
+        .stat-content {
+          h3 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+          }
+
+          p {
+            color: #4a5568;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+          }
+
+          small {
+            color: #718096;
+            font-size: 0.85rem;
+          }
+        }
+      }
+    }
+  }
+
+  .recent-tasks {
+    background: white;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    margin-bottom: 2rem;
+
+    h2 {
+      color: #2d3748;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+
+      .task-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.5rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+
+        &:hover {
+          border-color: #667eea;
+          transform: translateX(4px);
+        }
+
+        .task-status-dot {
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          flex-shrink: 0;
+        }
+
+        &.status-todo .task-status-dot { background: #ed8936; }
+        &.status-in-progress .task-status-dot { background: #4299e1; }
+        &.status-review .task-status-dot { background: #9f7aea; }
+        &.status-completed .task-status-dot { background: #48bb78; }
+
+        .task-content {
+          flex: 1;
+
+          h4 {
+            color: #2d3748;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+          }
+
+          p {
+            color: #718096;
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+          }
+
+          .task-meta {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+
+            .assignee {
+              display: flex;
+              align-items: center;
+              gap: 0.5rem;
+              font-size: 0.85rem;
+              color: #4a5568;
+
+              img {
+                width: 24px;
+                height: 24px;
+                border-radius: 50%;
+              }
+            }
+
+            .due-date {
+              color: #718096;
+              font-size: 0.85rem;
+            }
+          }
+        }
+
+        .task-priority {
+          padding: 0.25rem 0.75rem;
+          border-radius: 15px;
+          font-size: 0.75rem;
+          font-weight: 600;
+          flex-shrink: 0;
+
+          &.priority-high {
+            background: rgba(245, 101, 101, 0.1);
+            color: #e53e3e;
+          }
+
+          &.priority-medium {
+            background: rgba(237, 137, 54, 0.1);
+            color: #dd6b20;
+          }
+
+          &.priority-low {
+            background: rgba(72, 187, 120, 0.1);
+            color: #38a169;
+          }
+        }
+      }
+    }
+  }
+
+  .timeline-section {
+    background: white;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+
+    h2 {
+      color: #2d3748;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 1.5rem;
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #e2e8f0;
+      }
+
+      .timeline-item {
+        position: relative;
+        padding-bottom: 2rem;
+
+        &::before {
+          content: '';
+          position: absolute;
+          left: -1.5rem;
+          top: 0;
+          width: 12px;
+          height: 12px;
+          border-radius: 50%;
+          border: 2px solid white;
+          box-shadow: 0 0 0 2px #e2e8f0;
+        }
+
+        &.completed::before { background: #48bb78; box-shadow: 0 0 0 2px #48bb78; }
+        &.active::before { background: #4299e1; box-shadow: 0 0 0 2px #4299e1; }
+        &.upcoming::before { background: #ed8936; box-shadow: 0 0 0 2px #ed8936; }
+
+        .timeline-date {
+          color: #667eea;
+          font-weight: 600;
+          font-size: 0.85rem;
+          margin-bottom: 0.5rem;
+        }
+
+        .timeline-content {
+          h4 {
+            color: #2d3748;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+          }
+
+          p {
+            color: #718096;
+            font-size: 0.9rem;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Kanban Tab
+.kanban-tab {
+  .kanban-board {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+
+    .kanban-column {
+      background: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      min-height: 500px;
+
+      .column-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid;
+        margin-bottom: 1rem;
+
+        h3 {
+          color: #2d3748;
+          font-weight: 700;
+          margin: 0;
+        }
+
+        .task-count {
+          background: #f7fafc;
+          color: #4a5568;
+          padding: 0.25rem 0.75rem;
+          border-radius: 15px;
+          font-size: 0.85rem;
+          font-weight: 600;
+        }
+      }
+
+      .column-content {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+
+        .kanban-card {
+          background: #f7fafc;
+          border: 1px solid #e2e8f0;
+          border-radius: 12px;
+          padding: 1rem;
+          cursor: pointer;
+          transition: all 0.3s ease;
+
+          &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-color: #667eea;
+          }
+
+          .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+
+            h4 {
+              color: #2d3748;
+              font-weight: 700;
+              font-size: 0.95rem;
+              margin: 0;
+              flex: 1;
+            }
+
+            .priority-badge {
+              padding: 0.2rem 0.6rem;
+              border-radius: 10px;
+              font-size: 0.7rem;
+              font-weight: 600;
+
+              &.priority-high {
+                background: rgba(245, 101, 101, 0.1);
+                color: #e53e3e;
+              }
+
+              &.priority-medium {
+                background: rgba(237, 137, 54, 0.1);
+                color: #dd6b20;
+              }
+
+              &.priority-low {
+                background: rgba(72, 187, 120, 0.1);
+                color: #38a169;
+              }
+            }
+          }
+
+          .card-description {
+            color: #718096;
+            font-size: 0.85rem;
+            margin-bottom: 0.75rem;
+            line-height: 1.4;
+          }
+
+          .card-tags {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            flex-wrap: wrap;
+
+            .tag {
+              background: rgba(102, 126, 234, 0.1);
+              color: #667eea;
+              padding: 0.2rem 0.6rem;
+              border-radius: 12px;
+              font-size: 0.7rem;
+              font-weight: 600;
+            }
+          }
+
+          .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            .assignee-info {
+              display: flex;
+              align-items: center;
+              gap: 0.5rem;
+
+              img {
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+              }
+
+              span {
+                color: #4a5568;
+                font-size: 0.8rem;
+                font-weight: 500;
+              }
+            }
+
+            .due-date {
+              color: #718096;
+              font-size: 0.75rem;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Team Tab
+.team-tab {
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+
+    .member-card {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+
+      &:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+      }
+
+      &.manager {
+        border: 2px solid #667eea;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+
+        .role-badge {
+          position: absolute;
+          top: -10px;
+          right: -10px;
+          background: #667eea;
+          color: white;
+          padding: 0.25rem 0.75rem;
+          border-radius: 15px;
+          font-size: 0.7rem;
+          font-weight: 600;
+        }
+      }
+
+      .member-avatar {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 1rem;
+
+        img {
+          width: 80px;
+          height: 80px;
+          border-radius: 50%;
+          border: 4px solid white;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+      }
+
+      .member-info {
+        h3 {
+          color: #2d3748;
+          font-weight: 700;
+          margin-bottom: 0.25rem;
+        }
+
+        .member-role {
+          color: #667eea;
+          font-weight: 600;
+          margin-bottom: 0.25rem;
+        }
+
+        .member-email {
+          color: #718096;
+          font-size: 0.85rem;
+          margin-bottom: 1rem;
+        }
+
+        .member-stats {
+          display: flex;
+          justify-content: space-around;
+          padding-top: 1rem;
+          border-top: 1px solid #e2e8f0;
+
+          span {
+            color: #4a5568;
+            font-size: 0.8rem;
+            font-weight: 500;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Files Tab
+.files-tab {
+  .files-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+
+    h2 {
+      color: #2d3748;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .btn-primary {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+
+      &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+      }
+    }
+  }
+
+  .files-list {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    overflow: hidden;
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.5rem;
+      border-bottom: 1px solid #e2e8f0;
+      cursor: pointer;
+      transition: all 0.3s ease;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      &:hover {
+        background: #f7fafc;
+      }
+
+      .file-icon {
+        .icon {
+          font-size: 2rem;
+        }
+      }
+
+      .file-info {
+        flex: 1;
+
+        h4 {
+          color: #2d3748;
+          font-weight: 700;
+          margin-bottom: 0.25rem;
+        }
+
+        .file-meta {
+          display: flex;
+          gap: 1rem;
+          color: #718096;
+          font-size: 0.85rem;
+        }
+      }
+
+      .file-download {
+        background: #f7fafc;
+        border: none;
+        padding: 0.5rem;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+
+        &:hover {
+          background: #edf2f7;
+          transform: scale(1.1);
+        }
+      }
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 1200px) {
+  .tab-content,
+  .project-header .header-content {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
+  .kanban-board {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .project-header .header-content {
+    flex-direction: column;
+    align-items: stretch;
+
+    .header-actions {
+      justify-content: flex-end;
+    }
+  }
+
+  .project-info .project-title-row {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    h1 {
+      font-size: 1.8rem;
+    }
+  }
+
+  .project-meta {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .tabs-nav {
+    overflow-x: auto;
+    
+    .tab-btn {
+      white-space: nowrap;
+      min-width: 120px;
+    }
+  }
+
+  .tab-content {
+    padding: 1rem;
+  }
+
+  .kanban-board {
+    grid-template-columns: 1fr;
+  }
+
+  .team-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .project-header {
+    .header-content {
+      padding: 0 1rem;
+    }
+
+    .progress-section {
+      padding: 1.5rem 1rem 0 1rem;
+    }
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .task-item .task-content .task-meta {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+}

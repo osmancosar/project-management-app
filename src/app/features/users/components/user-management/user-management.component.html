@@ -1,0 +1,535 @@
+<!-- src/app/features/users/components/user-management/user-management.component.html -->
+<div class="user-management-container">
+  
+  <!-- Header -->
+  <div class="header-section">
+    <div class="title-area">
+      <h1 class="page-title">👥 Kullanıcı Yönetimi</h1>
+      <p class="page-description">Kullanıcıları yönetin, roller atayın ve izinleri düzenleyin</p>
+    </div>
+    
+    <div class="header-actions">
+      <button class="btn btn-outline" (click)="exportUsers()">
+        <i class="icon">📊</i>
+        Export
+      </button>
+      <button class="btn btn-outline" (click)="importUsers()">
+        <i class="icon">📁</i>
+        Import
+      </button>
+      <button class="btn btn-primary" (click)="addNewUser()">
+        <i class="icon">➕</i>
+        Yeni Kullanıcı
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-content">
+        <div class="stat-number">{{ stats.totalUsers }}</div>
+        <div class="stat-label">Toplam Kullanıcı</div>
+      </div>
+      <div class="stat-icon total">👥</div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-content">
+        <div class="stat-number">{{ stats.activeUsers }}</div>
+        <div class="stat-label">Aktif Kullanıcı</div>
+      </div>
+      <div class="stat-icon active">✅</div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-content">
+        <div class="stat-number">{{ stats.pendingUsers }}</div>
+        <div class="stat-label">Bekleyen</div>
+      </div>
+      <div class="stat-icon pending">⏳</div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-content">
+        <div class="stat-number">{{ stats.newUsersThisMonth }}</div>
+        <div class="stat-label">Bu Ay Yeni</div>
+      </div>
+      <div class="stat-icon new">🆕</div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-section">
+    <div class="filter-row">
+      <!-- Arama -->
+      <div class="filter-group">
+        <label class="filter-label">🔍 Ara</label>
+        <input 
+          type="text" 
+          class="filter-input"
+          placeholder="İsim, email veya departman..."
+          [(ngModel)]="filters.search"
+          (input)="applyFilters()"
+        >
+      </div>
+
+      <!-- Role Filter -->
+      <div class="filter-group">
+        <label class="filter-label">👨‍💼 Rol</label>
+        <select 
+          class="filter-select"
+          [(ngModel)]="filters.role"
+          (change)="applyFilters()"
+        >
+          <option value="">Tüm Roller</option>
+          <option *ngFor="let role of roleOptions" [value]="role.value">
+            {{ role.label }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Status Filter -->
+      <div class="filter-group">
+        <label class="filter-label">🔄 Durum</label>
+        <select 
+          class="filter-select"
+          [(ngModel)]="filters.status"
+          (change)="applyFilters()"
+        >
+          <option value="">Tüm Durumlar</option>
+          <option *ngFor="let status of statusOptions" [value]="status.value">
+            {{ status.label }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Department Filter -->
+      <div class="filter-group">
+        <label class="filter-label">🏢 Departman</label>
+        <select 
+          class="filter-select"
+          [(ngModel)]="filters.department"
+          (change)="applyFilters()"
+        >
+          <option value="">Tüm Departmanlar</option>
+          <option *ngFor="let dept of departmentOptions" [value]="dept">
+            {{ dept }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <!-- Sort By -->
+      <div class="filter-group">
+        <label class="filter-label">📊 Sırala</label>
+        <select 
+          class="filter-select"
+          [(ngModel)]="filters.sortBy"
+          (change)="applyFilters()"
+        >
+          <option value="name">İsim</option>
+          <option value="email">Email</option>
+          <option value="joinDate">Katılma Tarihi</option>
+          <option value="lastLogin">Son Giriş</option>
+          <option value="projectsCount">Proje Sayısı</option>
+        </select>
+      </div>
+
+      <!-- Sort Order -->
+      <div class="filter-group">
+        <label class="filter-label">🔽 Sıralama</label>
+        <select 
+          class="filter-select"
+          [(ngModel)]="filters.sortOrder"
+          (change)="applyFilters()"
+        >
+          <option value="asc">Artan</option>
+          <option value="desc">Azalan</option>
+        </select>
+      </div>
+
+      <!-- Items Per Page -->
+      <div class="filter-group">
+        <label class="filter-label">📄 Sayfa Başına</label>
+        <select 
+          class="filter-select"
+          [(ngModel)]="filters.itemsPerPage"
+          (change)="applyFilters()"
+        >
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select>
+      </div>
+
+      <!-- View Mode -->
+      <div class="filter-group">
+        <label class="filter-label">👁️ Görünüm</label>
+        <div class="view-toggle">
+          <button 
+            class="view-btn"
+            [class.active]="viewMode === 'table'"
+            (click)="viewMode = 'table'"
+          >
+            📋
+          </button>
+          <button 
+            class="view-btn"
+            [class.active]="viewMode === 'grid'"
+            (click)="viewMode = 'grid'"
+          >
+            ⚏
+          </button>
+        </div>
+      </div>
+
+      <!-- Reset Filters -->
+      <div class="filter-group">
+        <button class="btn btn-outline btn-sm" (click)="resetFilters()">
+          🔄 Sıfırla
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk Actions -->
+  <div class="bulk-actions" *ngIf="showBulkActions">
+    <div class="bulk-info">
+      <span class="selected-count">{{ selectedUsers.size }} kullanıcı seçildi</span>
+    </div>
+    <div class="bulk-buttons">
+      <button class="btn btn-success btn-sm" (click)="bulkAction('activate')">
+        ✅ Aktifleştir
+      </button>
+      <button class="btn btn-warning btn-sm" (click)="bulkAction('deactivate')">
+        ⏸️ Pasifleştir
+      </button>
+      <button class="btn btn-danger btn-sm" (click)="bulkAction('delete')">
+        🗑️ Sil
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-container" *ngIf="isLoading">
+    <div class="loading-spinner"></div>
+    <p>Kullanıcılar yükleniyor...</p>
+  </div>
+
+  <!-- Users Table View -->
+  <div class="users-table-container" *ngIf="!isLoading && viewMode === 'table'">
+    <table class="users-table">
+      <thead>
+        <tr>
+          <th>
+            <input 
+              type="checkbox" 
+              [checked]="selectedUsers.size === paginatedUsers.length && paginatedUsers.length > 0"
+              (change)="toggleAllSelection()"
+            >
+          </th>
+          <th>Kullanıcı</th>
+          <th>Rol</th>
+          <th>Durum</th>
+          <th>Departman</th>
+          <th>Proje Sayısı</th>
+          <th>Son Giriş</th>
+          <th>İşlemler</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of paginatedUsers" class="user-row">
+          <td>
+            <input 
+              type="checkbox" 
+              [checked]="selectedUsers.has(user.id)"
+              (change)="toggleUserSelection(user.id)"
+            >
+          </td>
+          <td>
+            <div class="user-info">
+              <img [src]="user.avatar" [alt]="user.firstName + ' ' + user.lastName" class="user-avatar">
+              <div class="user-details">
+                <div class="user-name">{{ user.firstName }} {{ user.lastName }}</div>
+                <div class="user-email">{{ user.email }}</div>
+                <div class="user-position" *ngIf="user.position">{{ user.position }}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span 
+              class="role-badge" 
+              [style.backgroundColor]="getRoleColor(user.role)"
+            >
+              {{ getRoleLabel(user.role) }}
+            </span>
+          </td>
+          <td>
+            <span 
+              class="status-badge" 
+              [style.backgroundColor]="getStatusColor(user.status)"
+            >
+              {{ getStatusLabel(user.status) }}
+            </span>
+          </td>
+          <td>
+            <span class="department-text">{{ user.department || '-' }}</span>
+          </td>
+          <td>
+            <span class="project-count">{{ user.projectsCount }}</span>
+          </td>
+          <td>
+            <span class="last-login">
+              {{ user.lastLogin ? formatDate(user.lastLogin) : 'Hiç giriş yapmamış' }}
+            </span>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button 
+                class="btn-icon btn-view" 
+                (click)="viewUser(user)"
+                title="Görüntüle"
+              >
+                👁️
+              </button>
+              <button 
+                class="btn-icon btn-edit" 
+                (click)="editUser(user)"
+                title="Düzenle"
+              >
+                ✏️
+              </button>
+              <button 
+                class="btn-icon btn-toggle" 
+                (click)="toggleUserStatus(user)"
+                [title]="user.status === 'active' ? 'Pasifleştir' : 'Aktifleştir'"
+              >
+                {{ user.status === 'active' ? '⏸️' : '▶️' }}
+              </button>
+              <button 
+                class="btn-icon btn-delete" 
+                (click)="deleteUser(user)"
+                title="Sil"
+              >
+                🗑️
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="filteredUsers.length === 0">
+      <div class="empty-icon">👥</div>
+      <h3>Kullanıcı bulunamadı</h3>
+      <p>Arama kriterlerinize uygun kullanıcı bulunamadı.</p>
+      <button class="btn btn-primary" (click)="resetFilters()">Filtreleri Temizle</button>
+    </div>
+  </div>
+
+  <!-- Users Grid View -->
+  <div class="users-grid-container" *ngIf="!isLoading && viewMode === 'grid'">
+    <div class="users-grid">
+      <div *ngFor="let user of paginatedUsers" class="user-card">
+        <div class="user-card-header">
+          <input 
+            type="checkbox" 
+            class="user-checkbox"
+            [checked]="selectedUsers.has(user.id)"
+            (change)="toggleUserSelection(user.id)"
+          >
+          <div class="user-status">
+            <span 
+              class="status-dot" 
+              [style.backgroundColor]="getStatusColor(user.status)"
+            ></span>
+          </div>
+        </div>
+        
+        <div class="user-card-body">
+          <img [src]="user.avatar" [alt]="user.firstName + ' ' + user.lastName" class="user-card-avatar">
+          
+          <h3 class="user-card-name">{{ user.firstName }} {{ user.lastName }}</h3>
+          <p class="user-card-email">{{ user.email }}</p>
+          <p class="user-card-position" *ngIf="user.position">{{ user.position }}</p>
+          
+          <div class="user-card-role">
+            <span 
+              class="role-badge" 
+              [style.backgroundColor]="getRoleColor(user.role)"
+            >
+              {{ getRoleLabel(user.role) }}
+            </span>
+          </div>
+          
+          <div class="user-card-stats">
+            <div class="stat-item">
+              <span class="stat-number">{{ user.projectsCount }}</span>
+              <span class="stat-label">Proje</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">{{ user.tasksCount }}</span>
+              <span class="stat-label">Görev</span>
+            </div>
+          </div>
+          
+          <div class="user-card-info">
+            <div class="info-item">
+              <span class="info-label">🏢 Departman:</span>
+              <span class="info-value">{{ user.department || '-' }}</span>
+            </div>
+            <div class="info-item" *ngIf="user.lastLogin">
+              <span class="info-label">🕒 Son Giriş:</span>
+              <span class="info-value">{{ formatDate(user.lastLogin) }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">📅 Katılma:</span>
+              <span class="info-value">{{ formatDate(user.joinDate) }}</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="user-card-actions">
+          <button 
+            class="btn btn-sm btn-outline" 
+            (click)="viewUser(user)"
+          >
+            👁️ Görüntüle
+          </button>
+          <button 
+            class="btn btn-sm btn-primary" 
+            (click)="editUser(user)"
+          >
+            ✏️ Düzenle
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State for Grid -->
+    <div class="empty-state" *ngIf="filteredUsers.length === 0">
+      <div class="empty-icon">👥</div>
+      <h3>Kullanıcı bulunamadı</h3>
+      <p>Arama kriterlerinize uygun kullanıcı bulunamadı.</p>
+      <button class="btn btn-primary" (click)="resetFilters()">Filtreleri Temizle</button>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination-container" *ngIf="!isLoading && filteredUsers.length > 0">
+    <div class="pagination-info">
+      <span>
+        {{ (filters.currentPage - 1) * filters.itemsPerPage + 1 }} - 
+        {{ mathMin(filters.currentPage * filters.itemsPerPage, filteredUsers.length) }} 
+        / {{ filteredUsers.length }} kullanıcı gösteriliyor
+      </span>
+    </div>
+    
+    <div class="pagination-controls">
+      <button 
+        class="btn btn-outline btn-sm"
+        [disabled]="filters.currentPage === 1"
+        (click)="filters.currentPage = filters.currentPage - 1"
+      >
+        ◀️ Önceki
+      </button>
+      
+      <div class="page-numbers">
+        <button 
+          *ngFor="let page of pageNumbers" 
+          class="page-btn"
+          [class.active]="page === filters.currentPage"
+          (click)="filters.currentPage = page"
+        >
+          {{ page }}
+        </button>
+      </div>
+      
+      <button 
+        class="btn btn-outline btn-sm"
+        [disabled]="filters.currentPage === totalPages"
+        (click)="filters.currentPage = filters.currentPage + 1"
+      >
+        Sonraki ▶️
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- User Modal (Create/Edit) -->
+<div class="modal-overlay" *ngIf="showUserModal" (click)="showUserModal = false">
+  <div class="modal-content user-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ editingUser ? 'Kullanıcı Düzenle' : 'Yeni Kullanıcı Ekle' }}</h2>
+      <button class="modal-close" (click)="showUserModal = false">✕</button>
+    </div>
+    
+    <div class="modal-body">
+      <p class="modal-placeholder">
+        🚧 Kullanıcı formu henüz geliştirilmedi. 
+        Bu modal gerçek uygulamada kullanıcı ekleme/düzenleme formu içerecek.
+      </p>
+      
+      <!-- TODO: Kullanıcı formu buraya gelecek -->
+      <div class="form-preview">
+        <div class="form-group">
+          <label>Ad Soyad</label>
+          <input type="text" placeholder="Kullanıcının adı ve soyadı" disabled>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" placeholder="email@example.com" disabled>
+        </div>
+        <div class="form-group">
+          <label>Rol</label>
+          <select disabled>
+            <option>Rol seçin</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Departman</label>
+          <select disabled>
+            <option>Departman seçin</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    
+    <div class="modal-footer">
+      <button class="btn btn-outline" (click)="showUserModal = false">İptal</button>
+      <button class="btn btn-primary" disabled>
+        {{ editingUser ? 'Güncelle' : 'Kaydet' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" *ngIf="showDeleteConfirm" (click)="showDeleteConfirm = false">
+  <div class="modal-content delete-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>⚠️ Kullanıcı Silme Onayı</h2>
+      <button class="modal-close" (click)="showDeleteConfirm = false">✕</button>
+    </div>
+    
+    <div class="modal-body">
+      <p>
+        <strong>{{ userToDelete?.firstName }} {{ userToDelete?.lastName }}</strong> 
+        kullanıcısını silmek istediğinizden emin misiniz?
+      </p>
+      <p class="warning-text">
+        ⚠️ Bu işlem geri alınamaz! Kullanıcının tüm verileri kalıcı olarak silinecektir.
+      </p>
+    </div>
+    
+    <div class="modal-footer">
+      <button class="btn btn-outline" (click)="showDeleteConfirm = false">İptal</button>
+      <button class="btn btn-danger" (click)="confirmDelete()">🗑️ Sil</button>
+    </div>
+  </div>
+</div>

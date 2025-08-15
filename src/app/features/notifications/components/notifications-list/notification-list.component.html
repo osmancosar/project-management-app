@@ -1,0 +1,182 @@
+<!-- src/app/features/notifications/components/notification-list/notification-list.component.html -->
+<div class="notifications-container">
+  <!-- Header -->
+  <div class="notifications-header">
+    <div class="header-left">
+      <button class="back-btn" (click)="goBack()">←</button>
+      <div class="header-title">
+        <h1>Bildirimler</h1>
+        <p *ngIf="unreadCount > 0" class="unread-count">{{unreadCount}} okunmamış bildirim</p>
+        <p *ngIf="unreadCount === 0" class="all-read">Tüm bildirimler okundu</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline" (click)="goToSettings()">
+        ⚙️ Ayarlar
+      </button>
+      <button class="btn btn-outline" (click)="markAllAsRead()" [disabled]="unreadCount === 0">
+        ✅ Tümünü Okundu İşaretle
+      </button>
+      <button class="btn btn-danger" (click)="deleteAllRead()">
+        🗑️ Okunmuşları Sil
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-section">
+    <div class="filters-row">
+      <div class="filter-group">
+        <label class="filter-label">Durum</label>
+        <select [(ngModel)]="selectedFilter" (change)="onFilterChange()">
+          <option *ngFor="let option of filterOptions" [value]="option.value">
+            {{option.icon}} {{option.label}}
+          </option>
+        </select>
+      </div>
+      
+      <div class="filter-group">
+        <label class="filter-label">Tür</label>
+        <select [(ngModel)]="selectedType" (change)="onFilterChange()">
+          <option *ngFor="let option of typeOptions" [value]="option.value">
+            {{option.icon}} {{option.label}}
+          </option>
+        </select>
+      </div>
+      
+      <div class="filter-group">
+        <label class="filter-label">Öncelik</label>
+        <select [(ngModel)]="selectedPriority" (change)="onFilterChange()">
+          <option *ngFor="let option of priorityOptions" [value]="option.value">
+            {{option.icon}} {{option.label}}
+          </option>
+        </select>
+      </div>
+
+      <button *ngIf="hasFilters()" class="btn btn-link clear-filters" (click)="clearFilters()">
+        🔄 Filtreleri Temizle
+      </button>
+    </div>
+
+    <div class="results-info">
+      <span class="results-count">
+        {{getFilteredCount()}} / {{getTotalCount()}} bildirim gösteriliyor
+      </span>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading">
+    <div class="spinner"></div>
+    <span>Bildirimler yükleniyor...</span>
+  </div>
+
+  <!-- Notifications List -->
+  <div *ngIf="!isLoading" class="notifications-content">
+    <!-- Empty State -->
+    <div *ngIf="filteredNotifications.length === 0" class="empty-state">
+      <div class="empty-icon">🔔</div>
+      <h3>Bildirim bulunamadı</h3>
+      <p *ngIf="!hasFilters()">Henüz bildiriminiz yok.</p>
+      <p *ngIf="hasFilters()">Seçili filtrelere uygun bildirim bulunamadı.</p>
+      <button *ngIf="hasFilters()" class="btn btn-primary" (click)="clearFilters()">
+        Filtreleri Temizle
+      </button>
+    </div>
+
+    <!-- Notifications List -->
+    <div *ngIf="filteredNotifications.length > 0" class="notifications-list">
+      <div *ngFor="let notification of filteredNotifications; trackBy: trackByNotificationId" 
+           class="notification-item" 
+           [class.unread]="!notification.isRead"
+           [class.clickable]="!!notification.actionUrl"
+           (click)="markAsRead(notification)">
+        
+        <!-- Notification Content -->
+        <div class="notification-content">
+          <!-- Left Side -->
+          <div class="notification-left">
+            <div class="notification-icon" 
+                 [style.background-color]="getNotificationColor(notification.type)">
+              {{getNotificationIcon(notification.type)}}
+            </div>
+            
+            <div class="notification-info">
+              <div class="notification-header">
+                <h4 class="notification-title">{{notification.title}}</h4>
+                <div class="notification-badges">
+                  <span class="priority-badge" 
+                        [style.background-color]="getPriorityColor(notification.priority)">
+                    {{getPriorityText(notification.priority)}}
+                  </span>
+                  <span class="type-badge">
+                    {{getTypeText(notification.type)}}
+                  </span>
+                </div>
+              </div>
+              
+              <p class="notification-message">{{notification.message}}</p>
+              
+              <div class="notification-meta">
+                <span class="notification-time">{{formatTimeAgo(notification.createdAt)}}</span>
+                <span *ngIf="notification.metadata?.projectId" class="notification-project">
+                  📁 Proje: {{notification.metadata?.projectId}}
+                </span>
+                <span *ngIf="notification.metadata?.taskId" class="notification-task">
+                  📝 Görev: {{notification.metadata?.taskId}}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Side -->
+          <div class="notification-right">
+            <div class="notification-actions">
+              <button *ngIf="!notification.isRead" 
+                      class="action-btn mark-read" 
+                      (click)="markAsRead(notification); $event.stopPropagation()"
+                      title="Okundu işaretle">
+                ✓
+              </button>
+              
+              <button class="action-btn delete" 
+                      (click)="confirmDelete(notification.id); $event.stopPropagation()"
+                      title="Sil">
+                🗑️
+              </button>
+            </div>
+            
+            <div *ngIf="!notification.isRead" class="unread-indicator"></div>
+          </div>
+        </div>
+
+        <!-- Action Button -->
+        <div *ngIf="notification.actionUrl" class="notification-action">
+          <button class="btn btn-link action-link">
+            Detayları Gör →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div *ngIf="showDeleteConfirm" class="modal-overlay" (click)="cancelDelete()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Bildirimi Sil</h3>
+        <button class="modal-close" (click)="cancelDelete()">×</button>
+      </div>
+      
+      <div class="modal-body">
+        <p>Bu bildirimi silmek istediğinizden emin misiniz?</p>
+        <p class="warning-text">Bu işlem geri alınamaz.</p>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="btn btn-outline" (click)="cancelDelete()">İptal</button>
+        <button class="btn btn-danger" (click)="deleteNotification()">Sil</button>
+      </div>
+    </div>
+  </div>
+</div>

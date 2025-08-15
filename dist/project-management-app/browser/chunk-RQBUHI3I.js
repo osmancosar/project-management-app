@@ -1,0 +1,1 @@
+import{a as t}from"./chunk-ZMLEKX3K.js";import"./chunk-CY6OQO4J.js";import"./chunk-F6KMBU6H.js";import"./chunk-PGSYB76L.js";import"./chunk-7CGTOI24.js";var s=[{path:"",canActivate:[t],loadComponent:()=>import("./chunk-JSUGOQ2T.js").then(o=>o.TaskListComponent),title:"G\xF6rev Listesi"}];export{s as taskRoutes};

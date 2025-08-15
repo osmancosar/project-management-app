@@ -1,0 +1,1 @@
+import"./chunk-7CGTOI24.js";var o=[{path:"",loadComponent:()=>import("./chunk-EBDSLQ3R.js").then(t=>t.NotificationListComponent),title:"Bildirimler"},{path:"settings",loadComponent:()=>import("./chunk-3OCC2PT6.js").then(t=>t.NotificationSettingsComponent),title:"Bildirim Ayarlar\u0131"}];export{o as notificationRoutes};
